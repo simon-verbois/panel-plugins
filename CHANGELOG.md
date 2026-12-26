@@ -1,47 +1,50 @@
-# Historique des versions
+# Changelog
 
-Les notes sont ajoutées sous « Non publié » au fil des commits. `scripts/release.sh`
-crée ensuite la section datée de la release, avec une version au format `YYYY.W.N`
-(année ISO, semaine ISO, numéro de release dans la semaine). Une release sans note
-est refusée.
+Notes are added under "Unreleased" as the commits land. `scripts/release.sh` then
+creates the dated section of the release, with a `YYYY.W.N` version (ISO year,
+ISO week, release number within the week). A release without notes is refused.
 
-## [Non publié]
+## [Unreleased]
+
+## [2026.52.10] — 2026-12-26
+
+- Changelog, scripts and CI are now entirely in English. No plugin changes.
 
 ## [2026.52.9] — 2026-12-26
 
-- Nouveau plugin MangaFire 1.0.0 : catalogue, chapitres en six langues (français et anglais par défaut) et téléchargement depuis le lecteur public. Demande une version de Panel qui sait lire les pages dessinées en JavaScript (2026.52.88 ou plus récente).
+- New MangaFire plugin 1.0.0: catalogue, chapters in six languages (French and English by default) and downloads from the public reader. Requires a version of Panel that can read pages drawn by JavaScript (2026.52.88 or later).
 
 ## [2026.52.8] — 2026-12-26
 
-- Atsumaru 1.1.0 : la liste « Authorized Works » disparaît, toutes les séries du catalogue peuvent être téléchargées. La source est aussi proposée pour toutes les séries de la bibliothèque qu’elle connaît.
+- Atsumaru 1.1.0: the "Authorized Works" list is gone, every series of the catalogue can be downloaded. The source is also offered for all the series of the library it knows.
 
 ## [2026.52.7] — 2026-12-26
 
-- MangaDex 1.0.3 : les pages sont de nouveau lues avec le client HTTP, comme le reste de son API. Avec Chrome, une partie des chapitres échouait en 404. Demande Panel 2026.52.87 ou plus récent.
+- MangaDex 1.0.3: pages are read with the HTTP client again, like the rest of its API. With Chrome, some of the chapters failed with a 404. Requires Panel 2026.52.87 or later.
 
 ## [2026.52.6] — 2026-12-26
 
-- Les sources web et les images de MangaDex passent par Chrome. Ces versions doivent être installées avec un Panel qui fournit le nouveau transport navigateur.
+- Web sources and MangaDex images go through Chrome. These versions must be installed with a Panel that provides the new browser transport.
 
 ## [2026.52.5] — 2026-12-26
 
-- Les identifiants des sources utilisent le suffixe `_source`. Panel migre les installations existantes.
+- Source identifiers use the `_source` suffix. Panel migrates existing installations.
 
-- Chaque plugin fournit ses descriptions dans les sept langues de Panel pour le Marketplace.
-- La source « MangaDex (chapters) » s’appelle désormais « MangaDex ».
+- Each plugin provides its descriptions in Panel's seven languages for the Marketplace.
+- The "MangaDex (chapters)" source is now called "MangaDex".
 
 ## [2026.52.4] — 2026-12-26
 
-- Dépôt de développement : `index.dev.json` liste les plugins tels qu’ils sont sur `main` du Forgejo, pour les essayer dans Panel sans publier de release sur GitHub. Il est régénéré à chaque release et ne part pas vers GitHub.
+- Development repository: `index.dev.json` lists the plugins as they are on `main` on Forgejo, to try them in Panel without publishing a release to GitHub. It is regenerated at each release and is not sent to GitHub.
 
 ## [2026.52.3] — 2026-12-26
 
-- Prowlarr 1.1.0 : le plugin s’appelle « Prowlarr » et télécharge aussi avec Transmission, Deluge 2 ou rTorrent, en plus de qBittorrent. Les réglages existants sont repris.
+- Prowlarr 1.1.0: the plugin is called "Prowlarr" and also downloads with Transmission, Deluge 2 or rTorrent, in addition to qBittorrent. Existing settings are carried over.
 
 ## [2026.52.2] — 2026-12-26
 
-- Les sources sortent de Panel et arrivent ici : MangaDex (chapitres), WEBTOON, ONO, MangaDraft, SushiScan, Atsumaru, Prowlarr, OPDS et import local.
+- The sources leave Panel and arrive here: MangaDex (chapters), WEBTOON, ONO, MangaDraft, SushiScan, Atsumaru, Prowlarr, OPDS and local import.
 
 ## [2026.52.1] — 2026-12-26
 
-- Création du dépôt : structure `plugins/<id>/`, index généré, contrôles et publication sur GitHub. Aucun plugin pour l’instant.
+- Repository created: `plugins/<id>/` structure, generated index, checks and publication to GitHub. No plugin yet.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Lint, contrôle de l'index, puis chaque plugin installé, chargé avec le SDK de Panel et testé, dans Docker.
-# PANEL_SOURCE : archive ou dépôt de Panel (URL ou chemin). Par défaut, le dépôt voisin ../panel.
+# Lint and index check, then every plugin installed, loaded with Panel's SDK and tested, in Docker.
+# PANEL_SOURCE: archive or repository of Panel (URL or path). Defaults to the neighbouring ../panel repository.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -21,7 +21,7 @@ COPY panel.tar.gz /tmp/
 RUN pip install --no-cache-dir /tmp/panel.tar.gz pytest pytest-asyncio respx ruff
 DOCKERFILE
 
-# Le code est copié, pas monté : le runner de CI et le démon Docker ne partagent pas leurs fichiers.
+# The code is copied, not mounted: the CI runner and the Docker daemon do not share their files.
 git ls-files -z --cached --others --exclude-standard |
   tar --null -T - -cf - |
   docker run --rm -i "$image" sh -euc '
