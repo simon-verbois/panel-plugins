@@ -26,7 +26,7 @@ git ls-files -z --cached --others --exclude-standard |
   tar --null -T - -cf - |
   docker run --rm -i "$image" sh -euc '
     mkdir /repo && cd /repo && tar -xf -
-    ruff check --no-cache scripts plugins
+    ruff check --no-cache scripts plugins testing
     python scripts/build_index.py --check
     for plugin in plugins/*/; do
       [ -d "$plugin" ] || continue
@@ -34,7 +34,7 @@ git ls-files -z --cached --others --exclude-standard |
       pip install --quiet --no-cache-dir --target "/tmp/targets/$id" "./$plugin"
       PYTHONPATH="scripts" python scripts/validate_plugin.py "$plugin" "/tmp/targets/$id"
       if [ -d "$plugin/tests" ]; then
-        PYTHONPATH="/tmp/targets/$id" python -m pytest -q -p no:cacheprovider -o asyncio_mode=auto "$plugin/tests"
+        PYTHONPATH="/tmp/targets/$id:testing" python -m pytest -q -p no:cacheprovider -p flows -o asyncio_mode=auto -o asyncio_default_fixture_loop_scope=function "$plugin/tests"
       fi
     done
   '

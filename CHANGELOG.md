@@ -7,6 +7,10 @@ est refusée.
 
 ## [Non publié]
 
+## [2026.52.2] — 2026-12-26
+
+- Les sources sortent de Panel et arrivent ici : MangaDex (chapitres), WEBTOON, ONO, MangaDraft, SushiScan, Atsumaru, Prowlarr, OPDS et import local.
+
 ## [2026.52.1] — 2026-12-26
 
 - Création du dépôt : structure `plugins/<id>/`, index généré, contrôles et publication sur GitHub. Aucun plugin pour l’instant.

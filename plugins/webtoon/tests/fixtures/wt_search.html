@@ -1,0 +1,655 @@
+
+
+
+
+
+
+
+
+
+
+
+<!doctype html>
+
+<html lang="fr">
+<head>
+	
+
+
+
+
+
+
+
+
+
+
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+<link rel="shortcut icon" href="https://webtoons-static.pstatic.net/image/favicon/favicon.ico?dt=2017082301" type="image/x-icon">
+
+
+
+
+
+	
+	
+	
+	
+	
+		
+		
+	
+	
+
+
+    
+    
+        <link rel="stylesheet" type="text/css" href="/static/bundle/linewebtoon-b165d7c5b4ac57099614.css">
+    
+
+
+
+
+
+
+
+
+
+
+	<title>Rechercher :: WEBTOON</title>
+</head>
+<body class="fr">
+<div id="wrap">
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- skip navigation -->
+<div id="u_skip">
+	<a href="#content" onclick="document.getElementById('content').tabIndex=-1;document.getElementById('content').focus();return false;"><span></span></a>
+</div>
+<!-- //skip navigation -->
+
+<!-- header -->
+<header id="header" class="">
+	<div class="header_inner">
+		<div class="header_left">
+			<a href="https://www.webtoons.com/fr/" class="btn_logo" onclick='return publishGakPageEvent("GNB_FOR_YOU_TAB_CLICK") && publishGa4Event("gnb_home_click", "{\"contents_language\": \"FR\"}")'><span class="blind">WEBTOON</span></a>
+			<p class="blind">MENU</p>
+			
+			<ul class="lnb " role="navigation">
+				<li>
+					
+					
+					<a href="https://www.webtoons.com/fr/originals" class="link"  onclick='return publishGakPageEvent("GNB_ORIGINALS_TAB_TAB_CLICK") && publishGa4Event("gnb_originals_click", "{\"contents_language\": \"FR\"}")'>ORIGINAL</a>
+				</li>
+				<li>
+					<a href="https://www.webtoons.com/fr/genres" class="link"  onclick='return publishGakPageEvent("GNB_GENRE_CLICK") && publishGa4Event("gnb_genres_click", "{\"contents_language\": \"FR\"}")'>CATÉGORIES</a>
+				</li>
+				<li>
+					<a href="https://www.webtoons.com/fr/ranking" class="link"  onclick='return publishGakPageEvent("GNB_RANKING_CLICK") && publishGa4Event("gnb_rankings_click", "{\"contents_language\": \"FR\"}")'>CLASSEMENTS</a>
+				</li>
+				
+				<li>
+					<a href="https://www.webtoons.com/fr/canvas" class="link"  onclick='return publishGakPageEvent("GNB_CANVAS_TAB_CLICK") && publishGa4Event("gnb_canvas_click", "{\"contents_language\": \"FR\"}")'>CANVAS</a>
+				</li>
+				
+			</ul>
+			
+		</div>
+		<div class="header_right">
+			
+			<a href="https://shop.webtoon.com" id="webshopLink" class="link_menu" onclick='return publishGakPageEvent("GNB_WEBTOONSHOP_CLICK") && publishGa4Event("gnb_webtoonshop_click", "{\"contents_language\": \"FR\"}")'>WEBTOON SHOP</a>
+			
+			
+			
+			
+			<a href="https://www.webtoons.com/fr/creators101/webtoon-canvas" class="link_menu" onclick='return publishGakPageEvent("GNB_CREATOR101_CLICK") && publishGa4Event("gnb_creator101_click", "{\"contents_language\": \"FR\"}")'>Créateurs 101</a>
+			
+			<div class="util_cont">
+				
+				<a href="#" class="link_publish" id="btnPublish">TABLEAU DE BORD</a>
+				
+				<div class="login_cont">
+					
+					<button type="button" class="link_login" id="btnLogin" aria-haspopup="dialog">Se connecter</button>
+					
+					<button type="button" class="link_login" id="btnLoginInfo" aria-expanded="false" style="display: none;"></button>	
+					<div class="ly_loginbox" id="layerMy">
+						<button type="button" title="Fermer" class="login_name _btnClose">Fermer la fenêtre de connexion</button>
+					</div>
+				</div>
+				<div class="search_cont">
+					<button class="btn_search _btnSearch"><span class="blind">Rechercher</span></button>
+					
+					<div class="search_area _searchArea">
+						<div class="input_box _inputArea">
+							<input type="text" class="input_search _txtKeyword" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-owns="gnb_search_box" aria-autocomplete="list" aria-activedescendant aria-label="Rechercher des séries ou créateurs" placeholder="Rechercher des séries ou créateurs">
+							<a href="#" class="btn_delete_search _btnDelete" style="display: none;">Supprimer</a>
+						</div>
+						
+						<ul id="gnb_search_box" role="listbox" class="ly_autocomplete _searchLayer" style="display:none">
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</header>
+<!-- //header -->
+
+
+	
+	
+	
+	
+
+	<hr>
+	<div id="searchWrap">
+		
+		<div class="big_search search_area _searchArea">
+			<span class="input_box _inputArea">
+			<input type="text" role="combobox" value="tower" aria-expanded="false" aria-haspopup="listbox" aria-owns="search_box" aria-autocomplete="list" aria-activedescendant aria-label="Rechercher des séries ou créateurs"
+			       placeholder="Rechercher des séries ou créateurs" class="input_search _txtKeyword">
+			<a href="#" class="btn_delete_search _btnDelete" style="display: inline-block">Supprimer</a>
+			</span>
+			<div id="search_box" role="listbox" class="ly_autocomplete _searchLayer" style="display:none">
+			</div>
+		</div>
+	</div>
+
+	
+	<main id="container">
+		<div id="content">
+			<div class="snb_wrap type_search">
+			</div>
+			
+			<div class="snb_wrap type_sub">
+				<div class="snb_inner">
+					<ul class="snb_sub">
+						<li class="snb_item is_selected">
+							<a href="/fr/search?keyword=tower" class="snb_tab" aria-current="page">
+								Tout
+							</a>
+						</li>
+						<li class="snb_item ">
+							<a href="/fr/search/originals?keyword=tower" class="snb_tab" aria-current="">
+								ORIGINAL
+							</a>
+						</li>
+						
+						<li class="snb_item ">
+							<a href="/fr/search/canvas?keyword=tower" class="snb_tab" aria-current="">
+								CANVAS
+							</a>
+						</li>
+						
+					</ul>
+				</div>
+			</div>
+			
+			
+				
+				
+					<div class="webtoon_list_wrap">
+						
+							<div class="section_header">
+								<div class="section_title_area">
+									<h2 class="section_title">ORIGINAL</h2>
+									<div class="series_count">
+										<em class="number">6</em>
+										<span>séries</span>
+									</div>
+								</div>
+								
+							</div>
+							<ul class="webtoon_list">
+								
+									<li>
+										<a href="https://www.webtoons.com/fr/fantasy/i-became-the-tyrant-of-a-defense-game/list?title_no=5391"
+										   class="link _card_item" data-title-no="5391" data-webtoon-type="WEBTOON">
+											<div class="image_wrap" data-title-unsuitable-for-children="false" data-title-unsuitable-for-children-skin="harmful_black_skin1">
+												<img src="https://webtoon-phinf.pstatic.net/20250722_35/17531733354845OfHQ_JPEG/4) Thumb_Poster.jpg?type=q90" width="192" height="249" alt="">
+												
+<div class="badge_area _badge_area">
+	
+	
+</div>
+
+											</div>
+											<div class="info_text">
+												<strong class="title">Tyrant of the Tower Defense Game</strong>
+												<div class="author">Gyong / Ha Jung</div>
+												<div class="view_count">10M Vues</div>
+											</div>
+										</a>
+									</li>
+								
+									<li>
+										<a href="https://www.webtoons.com/fr/action/a-wimps-tower-strategy-guide/list?title_no=9671"
+										   class="link _card_item" data-title-no="9671" data-webtoon-type="WEBTOON">
+											<div class="image_wrap" data-title-unsuitable-for-children="false" data-title-unsuitable-for-children-skin="harmful_black_skin1">
+												<img src="https://webtoon-phinf.pstatic.net/20260316_254/17736388894254Q36c_JPEG/0Thumb_Poster_9671.jpg?type=q90" width="192" height="249" alt="">
+												
+<div class="badge_area _badge_area">
+	
+	
+</div>
+
+											</div>
+											<div class="info_text">
+												<strong class="title">A Wimp’s Tower Strategy Guide</strong>
+												<div class="author">Pyo Pyo / Plan A</div>
+												<div class="view_count">777K Vues</div>
+											</div>
+										</a>
+									</li>
+								
+									<li>
+										<a href="https://www.webtoons.com/fr/action/my-very-own-tower-strategy-guide/list?title_no=6713"
+										   class="link _card_item" data-title-no="6713" data-webtoon-type="WEBTOON">
+											<div class="image_wrap" data-title-unsuitable-for-children="false" data-title-unsuitable-for-children-skin="harmful_black_skin1">
+												<img src="https://webtoon-phinf.pstatic.net/20250205_124/1738719860393LEj0s_JPEG/6713.jpg?type=q90" width="192" height="249" alt="">
+												
+<div class="badge_area _badge_area">
+	
+	
+</div>
+
+											</div>
+											<div class="info_text">
+												<strong class="title">My Very Own Tower Strategy Guide</strong>
+												<div class="author">goodluck / Sado.(REDICE STUDIO)</div>
+												<div class="view_count">4M Vues</div>
+											</div>
+										</a>
+									</li>
+								
+									<li>
+										<a href="https://www.webtoons.com/fr/action/trapped-in-the-tower/list?title_no=8545"
+										   class="link _card_item" data-title-no="8545" data-webtoon-type="WEBTOON">
+											<div class="image_wrap" data-title-unsuitable-for-children="false" data-title-unsuitable-for-children-skin="harmful_black_skin1">
+												<img src="https://webtoon-phinf.pstatic.net/20250805_280/1754391772735I94LA_JPEG/8545_Thumb_Poster.jpg?type=q90" width="192" height="249" alt="">
+												
+<div class="badge_area _badge_area">
+	
+	
+</div>
+
+											</div>
+											<div class="info_text">
+												<strong class="title">Trapped in the tower</strong>
+												<div class="author">MUSTARD SAUCE / SAN</div>
+												<div class="view_count">975K Vues</div>
+											</div>
+										</a>
+									</li>
+								
+									<li>
+										<a href="https://www.webtoons.com/fr/action/tower-of-god-urek-mazino/list?title_no=8642"
+										   class="link _card_item" data-title-no="8642" data-webtoon-type="WEBTOON">
+											<div class="image_wrap" data-title-unsuitable-for-children="false" data-title-unsuitable-for-children-skin="harmful_black_skin1">
+												<img src="https://webtoon-phinf.pstatic.net/20250716_159/1752647997324Jt8Gt_PNG/Thumb_Poster_8309.png?type=q90" width="192" height="249" alt="">
+												
+<div class="badge_area _badge_area">
+	
+	
+</div>
+
+											</div>
+											<div class="info_text">
+												<strong class="title">Tower of God: Urek Mazino</strong>
+												<div class="author">SIU</div>
+												<div class="view_count">1M Vues</div>
+											</div>
+										</a>
+									</li>
+								
+									<li>
+										<a href="https://www.webtoons.com/fr/fantasy/tower-of-god/list?title_no=1832"
+										   class="link _card_item" data-title-no="1832" data-webtoon-type="WEBTOON">
+											<div class="image_wrap" data-title-unsuitable-for-children="false" data-title-unsuitable-for-children-skin="harmful_black_skin1">
+												<img src="https://webtoon-phinf.pstatic.net/20250204_158/17386380274432iJGo_JPEG/1832.jpg?type=q90" width="192" height="249" alt="">
+												
+<div class="badge_area _badge_area">
+	
+	
+</div>
+
+											</div>
+											<div class="info_text">
+												<strong class="title">Tower of God</strong>
+												<div class="author">SIU</div>
+												<div class="view_count">92M Vues</div>
+											</div>
+										</a>
+									</li>
+								
+							</ul>
+						
+
+						
+							<div class="section_header">
+								<div class="section_title_area">
+									<h2 class="section_title">CANVAS</h2>
+									<div class="series_count">
+										<em class="number">8</em>
+										<span>séries</span>
+									</div>
+								</div>
+								
+							</div>
+							<ul class="webtoon_list type_small">
+								
+									<li>
+										<a href="https://www.webtoons.com/fr/canvas/back-into-the-demon-tower/list?title_no=990923" class="link _card_item"
+										   data-title-no="990923" data-webtoon-type="CHALLENGE">
+												
+											<div class="image_wrap" data-title-unsuitable-for-children="true" data-title-unsuitable-for-children-skin="harmful_black_skin1">
+												<img src="https://webtoon-phinf.pstatic.net/20240830_204/1725002074403oyCw5_JPEG/5468268a-8cca-4a9a-b4aa-e75a942927f213453614924918571465.jpg?type=q90" width="192" height="192" alt="">
+												
+
+<div class="badge_area">
+	
+</div>
+
+											</div>
+											<div class="info_text">
+												<strong class="title">Back into the Demon Tower</strong>
+												<div class="author">ThirdR</div>
+												<div class="view_count">187 Vues</div>
+											</div>
+										</a>
+									</li>
+								
+									<li>
+										<a href="https://www.webtoons.com/fr/canvas/tower-of-reincarnations/list?title_no=704807" class="link _card_item"
+										   data-title-no="704807" data-webtoon-type="CHALLENGE">
+												
+											<div class="image_wrap" data-title-unsuitable-for-children="true" data-title-unsuitable-for-children-skin="harmful_black_skin1">
+												<img src="https://webtoon-phinf.pstatic.net/20211112_278/1636672909619yayzI_PNG/d955f4fc-aaf8-48f1-86ca-fb2086843e97.png?type=q90" width="192" height="192" alt="">
+												
+
+<div class="badge_area">
+	
+</div>
+
+											</div>
+											<div class="info_text">
+												<strong class="title">Tower of reincarnations</strong>
+												<div class="author">gobuta tempest</div>
+												<div class="view_count">813 Vues</div>
+											</div>
+										</a>
+									</li>
+								
+									<li>
+										<a href="https://www.webtoons.com/fr/canvas/tower-of-reincarnations/list?title_no=1157928" class="link _card_item"
+										   data-title-no="1157928" data-webtoon-type="CHALLENGE">
+												
+											<div class="image_wrap" data-title-unsuitable-for-children="true" data-title-unsuitable-for-children-skin="harmful_black_skin1">
+												<img src="https://webtoon-phinf.pstatic.net/20260713_263/1783886076848rS82c_JPEG/6e0001dd-d42a-4284-8f4f-a435886650869808571674096667644.jpeg?type=q90" width="192" height="192" alt="">
+												
+
+<div class="badge_area">
+	
+</div>
+
+											</div>
+											<div class="info_text">
+												<strong class="title">Tower of reincarnations</strong>
+												<div class="author">gobuta tempest</div>
+												<div class="view_count">62 Vues</div>
+											</div>
+										</a>
+									</li>
+								
+									<li>
+										<a href="https://www.webtoons.com/fr/canvas/the-infinite-tower-castle-/list?title_no=1067298" class="link _card_item"
+										   data-title-no="1067298" data-webtoon-type="CHALLENGE">
+												
+											<div class="image_wrap" data-title-unsuitable-for-children="true" data-title-unsuitable-for-children-skin="harmful_black_skin1">
+												<img src="https://webtoon-phinf.pstatic.net/20250621_264/1750491926307eNyEF_PNG/711c46dc-56f1-4a71-baff-b5b137ba4f8016465534434908950382.png?type=q90" width="192" height="192" alt="">
+												
+
+<div class="badge_area">
+	
+</div>
+
+											</div>
+											<div class="info_text">
+												<strong class="title">The Infinite Tower Castle </strong>
+												<div class="author">GeekDak Officiel</div>
+												<div class="view_count">79 Vues</div>
+											</div>
+										</a>
+									</li>
+								
+									<li>
+										<a href="https://www.webtoons.com/fr/canvas/the-manga-tower-/list?title_no=697633" class="link _card_item"
+										   data-title-no="697633" data-webtoon-type="CHALLENGE">
+												
+											<div class="image_wrap" data-title-unsuitable-for-children="true" data-title-unsuitable-for-children-skin="harmful_black_skin1">
+												<img src="https://webtoon-phinf.pstatic.net/20211020_88/1634660617764IJQM0_PNG/420b812f-f6f8-4e4b-aaa5-a427779e4730.png?type=q90" width="192" height="192" alt="">
+												
+
+<div class="badge_area">
+	
+</div>
+
+											</div>
+											<div class="info_text">
+												<strong class="title">The manga tower </strong>
+												<div class="author">orl4n3</div>
+												<div class="view_count">872 Vues</div>
+											</div>
+										</a>
+									</li>
+								
+									<li>
+										<a href="https://www.webtoons.com/fr/canvas/tower-of-god-/list?title_no=1031437" class="link _card_item"
+										   data-title-no="1031437" data-webtoon-type="CHALLENGE">
+												
+											<div class="image_wrap" data-title-unsuitable-for-children="true" data-title-unsuitable-for-children-skin="harmful_black_skin1">
+												<img src="https://webtoon-phinf.pstatic.net/20250307_6/1741343208517AkdV2_JPEG/70092fa8-af84-4505-a16a-bb63850cf6c013689980273470224596.jpg?type=q90" width="192" height="192" alt="">
+												
+
+<div class="badge_area">
+	
+</div>
+
+											</div>
+											<div class="info_text">
+												<strong class="title">Tower of god </strong>
+												<div class="author">Ouwais</div>
+												<div class="view_count">3K Vues</div>
+											</div>
+										</a>
+									</li>
+								
+									<li>
+										<a href="https://www.webtoons.com/fr/canvas/bound-tower/list?title_no=889700" class="link _card_item"
+										   data-title-no="889700" data-webtoon-type="CHALLENGE">
+												
+											<div class="image_wrap" data-title-unsuitable-for-children="true" data-title-unsuitable-for-children-skin="harmful_black_skin1">
+												<img src="https://webtoon-phinf.pstatic.net/20230730_133/1690697544747fXUTn_JPEG/5a13be36-c7c8-48aa-9132-f4321086c9483882410671161627028.jpg?type=q90" width="192" height="192" alt="">
+												
+
+<div class="badge_area">
+	
+</div>
+
+											</div>
+											<div class="info_text">
+												<strong class="title">Bound Tower</strong>
+												<div class="author">Impekor</div>
+												<div class="view_count">178 Vues</div>
+											</div>
+										</a>
+									</li>
+								
+									<li>
+										<a href="https://www.webtoons.com/fr/canvas/hells-tower/list?title_no=715950" class="link _card_item"
+										   data-title-no="715950" data-webtoon-type="CHALLENGE">
+												
+											<div class="image_wrap" data-title-unsuitable-for-children="true" data-title-unsuitable-for-children-skin="harmful_black_skin1">
+												<img src="https://webtoon-phinf.pstatic.net/20211222_113/1640124288915y6j36_JPEG/dce93b44-650c-4ef3-a363-99883f64f028.jpg?type=q90" width="192" height="192" alt="">
+												
+
+<div class="badge_area">
+	
+</div>
+
+											</div>
+											<div class="info_text">
+												<strong class="title">Hell&#39;s Tower</strong>
+												<div class="author">MSteeven</div>
+												<div class="view_count">2K Vues</div>
+											</div>
+										</a>
+									</li>
+								
+							</ul>
+						
+						
+					</div>
+				
+			
+		</div>
+	</main>
+	
+
+
+
+
+
+
+	<footer id="footer">
+		
+		<div class="go_top" id="_topBtn" style="display:none;">
+			<a href="#" title="Aller tout en haut" class="btn_top">
+				Aller tout en haut
+			</a>
+		</div>
+		
+		<div class="notice_area" id="noticeArea" style="display: none;"></div>
+		
+		<div class="foot_app">
+			<div class="foot_cont">
+				<span class="ico_qrcode"><span class="blind">qrcode</span></span>
+				<div class="foot_down_msg">
+					<p class="txt">Téléchargez WEBTOON maintenant !</p>
+					<div class="footapp_icon_cont">
+						<a href="https://play.google.com/store/apps/details?id=com.naver.linewebtoon&referrer=utm_source%3Dlinewebtoon%26utm_medium%3Dmobileweb" target="_blank" class="btn_google">Téléchargez-le sur Google Play</a>
+						<a href="https://itunes.apple.com/app/line-webtoon/id894546091?mt=8" target="_blank" class="btn_ios">Télécharger sur l'App Store</a>
+					</div>
+				</div>
+			</div>
+		</div>
+		
+		<ul class="foot_menu _footer">
+			
+			
+			
+			
+			
+			<li><a href="https://webtoon.zendesk.com/hc/fr/requests/new" rel="nofollow" target="_blank">Contact</a></li>
+			
+			
+			<li><a href="https://webtoon.zendesk.com/hc/fr" rel="nofollow" target="_blank">Aide</a></li>
+			<li><a href="https://www.webtoons.com/fr/terms">Conditions générales</a></li>
+			<li><a href="https://www.webtoons.com/fr/terms/privacyPolicy">Vie privée</a></li>
+			
+			
+			<li><a href="https://www.webtoons.com/fr/imprint">Mentions légales</a></li>
+			
+			
+			<li class="gdprFooter" style="display: none"><a href="https://www.webtoons.com/fr/consentsManagement">Données personnelles </a></li>
+			
+			
+			
+			<li><a href="https://advertising.webtoon.com/fr/home">Monétisation</a></li>
+			
+			
+			
+			<li class="ccpaFooter _dnsmpi" style="display: none"><a href="#">Do Not Sell or Share My Personal Information</a></li>
+			
+			
+			
+			<li class="language" id="languageArea">
+				
+				<button type="button" aria-expanded="false" class="lk_lang _selectedLanguage"><span class="blind"></span><span class="_selectedLanguageText"></span></button>
+				<ul class="ly_lang _languageList">
+					<li ><a href="#" class="ver_en _en _language" data-content-language="en" data-locale="en" aria-current="false">English</a></li>
+					<li ><a href="#" class="ver_tw _zh-hant _language" data-content-language="zh-hant" data-locale="zh-TW" aria-current="false">中文 (繁體)</a></li>
+					<li ><a href="#" class="ver_th _th _language" data-content-language="th" data-locale="th-TH" aria-current="false">ภาษาไทย</a></li>
+					<li ><a href="#" class="ver_id _id _language" data-content-language="id" data-locale="id" aria-current="false">Indonesia</a></li>
+					<li ><a href="#" class="ver_es _es _language" data-content-language="es" data-locale="es" aria-current="false">Español</a></li>
+					<li class="on"><a href="#" class="ver_fr _fr _language" data-content-language="fr" data-locale="fr" aria-current="true">Français</a></li>
+					<li ><a href="#" class="ver_de _de _language" data-content-language="de" data-locale="de" aria-current="false">Deutsch</a></li>
+				</ul>
+			</li>
+		</ul>
+		
+		<p class="foot_logo"><span class="ico_foot_logo">WEBTOON</span></p>
+		
+			
+			
+				<p class="copyright"><a>ⓒ NAVER WEBTOON Ltd.</a></p>
+			
+		
+	</footer>
+	
+
+
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+
+
+
+
+
+
+
+	
+	
+</body>
+</html>

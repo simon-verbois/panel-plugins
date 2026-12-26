@@ -6,6 +6,22 @@ Plugin repository for [Panel](https://github.com/simon-verbois/panel). Add it fr
 https://github.com/simon-verbois/panel-plugins
 ```
 
+## Plugins
+
+The content sources of Panel. Only download content you are allowed to acquire.
+
+| Id | Source |
+|---|---|
+| `atsumaru` | Atsumaru, for authorized works |
+| `localimport` | Local import folder |
+| `mangadex_source` | MangaDex chapters |
+| `mangadraft` | MangaDraft public chapters |
+| `ono` | ONO public chapters |
+| `opds` | OPDS 1.2 and 2.0 catalogues |
+| `prowlarr` | Prowlarr torrent indexers with qBittorrent |
+| `sushiscan` | SushiScan public reader |
+| `webtoon` | WEBTOON public chapters |
+
 ## Layout
 
 ```
