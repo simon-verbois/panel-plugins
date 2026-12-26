@@ -22,6 +22,8 @@ The content sources of Panel. Only download content you are allowed to acquire.
 | `sushiscan_source` | SushiScan public reader |
 | `webtoon_source` | WEBTOON public chapters |
 
+The web readers and MangaDex image downloads require a Panel version with Chrome support and a reachable Chrome instance. OPDS, Prowlarr and local import keep their existing transports.
+
 ## Layout
 
 ```

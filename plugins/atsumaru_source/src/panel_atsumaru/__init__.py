@@ -30,9 +30,9 @@ from panel.sdk import (
     TestResult,
     UnsupportedOperation,
 )
-from panel.sdk.reader import ANONYMOUS, allowed_url, download_images
+from panel.sdk.plugin import PluginConfig
+from panel.sdk.reader import allowed_url, download_images, public_request
 from panel.sdk.utils import base_language, clean_description, format_number, unique
-from panel.sdk.web import ChallengeSolverConfig, WebSession, solved_json
 from pydantic import Field, field_validator
 
 SITE = "https://atsu.moe"
@@ -63,7 +63,7 @@ def _work_id(value: str) -> str | None:
     return identifier if _ID.fullmatch(identifier) else None
 
 
-class AtsumaruConfig(ChallengeSolverConfig):
+class AtsumaruConfig(PluginConfig):
     """Keep downloads scoped to works the library can acquire."""
 
     authorized_works: list[str] = Field(
@@ -167,7 +167,7 @@ class AtsumaruSource(Plugin, SourceProvider):
     """List English comic releases and import eligible public reader pages."""
 
     manifest = PluginManifest(
-        id="atsumaru_source", name="Atsumaru", version="1.0.1", author="Panel", homepage=SITE, license="MIT",
+        id="atsumaru_source", name="Atsumaru", version="1.0.2", author="Panel", homepage=SITE, license="MIT",
         description="English comic catalogue, chapter and volume tracking, and imports for authorized works.",
         permissions=(Permission.NETWORK, Permission.FILESYSTEM_WRITE), tags=("catalogue", "en"),
     )
@@ -181,17 +181,11 @@ class AtsumaruSource(Plugin, SourceProvider):
     async def setup(self) -> None:
         """Pace anonymous requests across source instances."""
         self.ctx.http.set_rate_limit(2)
-        self.web = WebSession(self.ctx, self.config)
 
     async def _get(self, path: str, params: dict[str, str | int]) -> dict[str, Any]:
-        headers = {**ANONYMOUS, **await self.web.clearance_headers()}
-        response = await self.ctx.http.get(SITE + path, params=params, headers=headers, follow_redirects=False, raise_for_status=False)
+        response = await public_request(self.ctx, SITE + path, params=params, raise_for_status=False)
         try:
-            if self.web.blocked(response.status_code, response.text):
-                # Cloudflare challenge: FlareSolverr (when configured) loads the API URL in a browser.
-                data = solved_json(await self.web.solve(SITE + path, params=params))
-            else:
-                data = response.json() if response.is_success else None
+            data = response.json() if response.is_success else None
         except ValueError as exc:
             raise PluginError("Atsumaru returned invalid catalogue or reader data.") from exc
         if not isinstance(data, dict):
@@ -293,6 +287,6 @@ class AtsumaruSource(Plugin, SourceProvider):
         if indices[0] not in (0, 1) or indices[-1] - indices[0] != len(indices) - 1:
             raise UnsupportedOperation("Atsumaru returned a page list with missing pages.")
         return await download_images(
-            self.ctx.http, [numbered[index] for index in indices], ("cdn.atsu.moe",), dest_dir, progress,
+            self.ctx, [numbered[index] for index in indices], ("cdn.atsu.moe",), dest_dir, progress,
             redirect_allowed=lambda url: _image_url(url, pages=True) is not None,
         )

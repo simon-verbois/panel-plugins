@@ -6,6 +6,7 @@ import io
 from pathlib import Path
 
 import pytest
+from helpers import MockChrome
 from panel.config import Settings
 from panel.core.context import PanelCore
 from panel.models import Library
@@ -21,6 +22,7 @@ async def core(request, tmp_path: Path):
         disabled_plugins="anilist,bedetheque,bnf,googlebooks,mangadex,mangaupdates,openlibrary,wikipedia",
     )
     panel = PanelCore(settings)
+    panel.plugins.web_browser = MockChrome()
     await panel.start()
     await panel.plugins.ensure_default_instances(installed=request.module.PLUGIN)
     try:

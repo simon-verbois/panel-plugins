@@ -1,7 +1,6 @@
 """ONO (ono.live) catalogue: French webtoons and manga, release tracking and calendar.
 
-ONO sits behind an AWS WAF JavaScript challenge: enable **use FlareSolverr** on the
-instance. Panel then reuses the clearance cookies for direct requests.
+Catalogue and public reader requests use Google Chrome.
 
 Series pages embed their data (Next.js server components): title, summary, authors,
 genres, tags, status, published episodes and *upcoming episodes with their release
@@ -39,9 +38,10 @@ from panel.sdk import (
     TestResult,
     UnsupportedOperation,
 )
-from panel.sdk.reader import ANONYMOUS, download_images
+from panel.sdk.plugin import PluginConfig
+from panel.sdk.reader import download_images, public_request
 from panel.sdk.utils import normalize_title
-from panel.sdk.web import ChallengeSolverConfig, WebSession, find_all, json_object_at, next_flight
+from panel.sdk.web import WebSession, find_all, json_object_at, next_flight
 from pydantic import Field
 
 SITE = "https://www.ono.live"
@@ -59,9 +59,7 @@ query PublicReadingSession($slug: String!, $num: String!) {
 """
 
 
-class Config(ChallengeSolverConfig):
-    use_flaresolverr: bool = Field(True, description="ono.live requires solving an AWS WAF challenge")
-    solver_wait_seconds: int = Field(10, ge=0, le=60, description="Seconds FlareSolverr waits for the AWS WAF challenge to complete")
+class Config(PluginConfig):
     catalogue_ttl_hours: int = Field(6, ge=1, description="How long the series index used for searches is cached")
 
 
@@ -178,8 +176,8 @@ class OnoSource(Plugin, SourceProvider):
     manifest = PluginManifest(
         id="ono_source",
         name="ONO",
-        version="1.0.1",
-        description="ONO (ono.live) French webtoon & manga catalogue: rankings, series metadata, new and upcoming episodes. Requires FlareSolverr (AWS WAF).",
+        version="1.0.2",
+        description="ONO (ono.live) French webtoon & manga catalogue: rankings, series metadata, new and upcoming episodes. Requires Google Chrome.",
         author="Panel",
         homepage="https://www.ono.live/",
         license="MIT",
@@ -196,7 +194,7 @@ class OnoSource(Plugin, SourceProvider):
 
     async def setup(self) -> None:
         self.ctx.http.set_rate_limit(1)
-        self.web = WebSession(self.ctx, self.config, wait_seconds=self.config.solver_wait_seconds)
+        self.web = WebSession(self.ctx)
 
     async def test(self) -> TestResult:
         page = await self.browse(BrowseKind.POPULAR)
@@ -242,15 +240,15 @@ class OnoSource(Plugin, SourceProvider):
         work = _WORK_ID.fullmatch(work_id)
         if not work or not chapter.downloadable or not chapter.quality.get("free") or not chapter.number:
             raise UnsupportedOperation("This ONO episode is unavailable for anonymous reading")
-        response = await self.ctx.http.post(
-            "https://ws.ono.live/graphql",
-            json={
+        response = await public_request(
+            self.ctx, "https://ws.ono.live/graphql",
+            payload={
                 "query": _READING_QUERY,
                 "operationName": "PublicReadingSession",
                 "variables": {"slug": work.group(1), "num": chapter.number},
             },
-            headers={**ANONYMOUS, "Origin": SITE, "Accept": "application/json"},
-            follow_redirects=False,
+            headers={"Origin": SITE, "Accept": "application/json"},
+            raise_for_status=False,
         )
         if response.status_code != 200 or "json" not in response.headers.get("content-type", ""):
             raise UnsupportedOperation("The ONO reader refused access")
@@ -261,4 +259,4 @@ class OnoSource(Plugin, SourceProvider):
         pages = (payload.get("publicationMetadata") or {}).get("pages")
         if not isinstance(pages, list) or not all(isinstance(url, str) for url in pages):
             raise UnsupportedOperation("ONO did not return a readable page list")
-        return await download_images(self.ctx.http, pages, ("ono.live", "cloudfront.net"), dest_dir, progress)
+        return await download_images(self.ctx, pages, ("ono.live", "cloudfront.net"), dest_dir, progress)

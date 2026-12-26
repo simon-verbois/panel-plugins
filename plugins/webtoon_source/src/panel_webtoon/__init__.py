@@ -37,8 +37,9 @@ from panel.sdk import (
     TestResult,
     UnsupportedOperation,
 )
-from panel.sdk.reader import ANONYMOUS, allowed_url, download_images
-from panel.sdk.web import BROWSER_UA, ChallengeSolverConfig, WebSession, find, find_all, html_text, meta
+from panel.sdk.plugin import PluginConfig
+from panel.sdk.reader import allowed_url, download_images, public_request
+from panel.sdk.web import WebSession, find, find_all, html_text, meta
 from pydantic import Field
 
 SITE = "https://www.webtoons.com"
@@ -48,7 +49,7 @@ _LIST_PATH = re.compile(r"(?:https?://(?:www|m)\.webtoons\.com/)?/?([a-z-]+/[a-z
 _EPISODE_NUMBER = re.compile(r"(?:ep(?:isode)?|épisode|chapitre|chapter|#)\.?\s*(\d+(?:\.\d+)?)", re.I)
 
 
-class Config(ChallengeSolverConfig):
+class Config(PluginConfig):
     language: Literal["en", "fr", "es", "de", "id", "th", "zh-hant"] = Field("fr", description="Catalogue language")
     include_canvas: bool = Field(False, description="Include CANVAS (self-published) series in searches")
 
@@ -174,7 +175,7 @@ class WebtoonSource(Plugin, SourceProvider):
     manifest = PluginManifest(
         id="webtoon_source",
         name="WEBTOON",
-        version="1.0.1",
+        version="1.0.2",
         description="WEBTOON catalogue, episode tracking and imports from the public web reader.",
         author="Panel",
         homepage="https://www.webtoons.com/",
@@ -195,7 +196,7 @@ class WebtoonSource(Plugin, SourceProvider):
 
     async def setup(self) -> None:
         self.ctx.http.set_rate_limit(2)
-        self.web = WebSession(self.ctx, self.config)
+        self.web = WebSession(self.ctx)
 
     async def _page(self, url: str, params: dict[str, Any] | None = None) -> str:
         return await self.web.get(url, params=params)
@@ -241,12 +242,12 @@ class WebtoonSource(Plugin, SourceProvider):
 
     async def list_chapters(self, remote_id: str) -> list[RemoteChapter]:
         kind = "canvas" if is_canvas(remote_id) else "webtoon"
-        data = await self.ctx.http.get_json(
-            f"{MOBILE_API}/{kind}/{title_no(remote_id)}/episodes",
+        response = await public_request(
+            self.ctx, f"{MOBILE_API}/{kind}/{title_no(remote_id)}/episodes",
             params={"pageSize": 30000},
-            headers={"User-Agent": BROWSER_UA, "Referer": "https://m.webtoons.com/"},
+            headers={"Referer": "https://m.webtoons.com/"},
         )
-        return parse_episodes(data, remote_id.split("/", 1)[0])
+        return parse_episodes(response.json(), remote_id.split("/", 1)[0])
 
     async def download(self, work_id: str, chapter: RemoteChapter, dest_dir: Path, progress: ProgressCallback) -> DownloadResult:
         current = next((item for item in await self.list_chapters(work_id) if item.remote_id == chapter.remote_id), None)
@@ -256,12 +257,12 @@ class WebtoonSource(Plugin, SourceProvider):
         query = parse_qs(viewer.query)
         if not viewer.path.endswith("/viewer") or query.get("title_no") != [title_no(work_id)] or query.get("episode_no") != [current.remote_id]:
             raise UnsupportedOperation("WEBTOON returned an invalid episode URL")
-        response = await self.ctx.http.get(current.url, headers=ANONYMOUS, follow_redirects=False)
+        response = await public_request(self.ctx, current.url)
         if response.status_code != 200:
             raise UnsupportedOperation("The WEBTOON web reader refused access")
         parser = _ViewerImages()
         parser.feed(response.text)
         return await download_images(
-            self.ctx.http, parser.urls, self.image_hosts, dest_dir, progress,
+            self.ctx, parser.urls, self.image_hosts, dest_dir, progress,
             referer=f"{viewer.scheme}://{viewer.netloc}/",
         )

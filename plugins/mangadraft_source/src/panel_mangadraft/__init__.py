@@ -38,9 +38,10 @@ from panel.sdk import (
     TestResult,
     UnsupportedOperation,
 )
-from panel.sdk.reader import ANONYMOUS, allowed_url, download_images
+from panel.sdk.plugin import PluginConfig
+from panel.sdk.reader import allowed_url, download_images, public_request
 from panel.sdk.utils import clean_description
-from panel.sdk.web import BROWSER_UA, ChallengeSolverConfig, WebSession, find
+from panel.sdk.web import WebSession, find
 from pydantic import Field
 
 SITE = "https://www.mangadraft.com"
@@ -58,7 +59,7 @@ TYPES = {
 _PROJECT_URL = re.compile(r"mangadraft\.com/(?:manga|bd|comics|webtoon|nolovel|magazine|novel)/([a-z0-9._-]+)", re.I)
 
 
-class Config(ChallengeSolverConfig):
+class Config(PluginConfig):
     include_mature: bool = Field(False, description="Include projects reserved to adults")
 
 
@@ -171,7 +172,7 @@ class MangaDraftSource(Plugin, SourceProvider):
     manifest = PluginManifest(
         id="mangadraft_source",
         name="MangaDraft",
-        version="1.0.1",
+        version="1.0.2",
         description="MangaDraft catalogue, release tracking and public image chapters.",
         author="Panel",
         homepage="https://www.mangadraft.com/",
@@ -190,12 +191,13 @@ class MangaDraftSource(Plugin, SourceProvider):
 
     async def setup(self) -> None:
         self.ctx.http.set_rate_limit(2)
-        self.web = WebSession(self.ctx, self.config)
+        self.web = WebSession(self.ctx)
 
     async def _api(self, path: str, params: dict[str, Any] | None = None) -> Any:
-        return await self.ctx.http.get_json(
-            f"{SITE}{path}", params=params, headers={"User-Agent": BROWSER_UA, "Accept": "application/json", "X-Requested-With": "XMLHttpRequest"}
+        response = await public_request(
+            self.ctx, f"{SITE}{path}", params=params, headers={"Accept": "application/json", "X-Requested-With": "XMLHttpRequest"},
         )
+        return response.json()
 
     async def test(self) -> TestResult:
         page = await self.search("a")
@@ -247,7 +249,7 @@ class MangaDraftSource(Plugin, SourceProvider):
         current = next((item for item in project.chapters if item.remote_id == chapter.remote_id), None)
         if not current or not current.downloadable or not project.url or not allowed_url(project.url, ("mangadraft.com",)):
             raise UnsupportedOperation("The MangaDraft chapter is unavailable in the public reader")
-        response = await self.ctx.http.get(project.url, headers=ANONYMOUS, follow_redirects=False)
+        response = await public_request(self.ctx, project.url)
         hrefs = re.findall(r'<a\b[^>]*\bhref=["\']([^"\']+)["\']', response.text, flags=re.I)
         reader = next((
             urljoin(project.url, href) for href in hrefs
@@ -255,14 +257,14 @@ class MangaDraftSource(Plugin, SourceProvider):
         ), None)
         if response.status_code != 200 or not reader or not allowed_url(reader, ("mangadraft.com",)):
             raise UnsupportedOperation("MangaDraft did not expose a public reader link for the chapter")
-        response = await self.ctx.http.get(reader, headers=ANONYMOUS, follow_redirects=False)
+        response = await public_request(self.ctx, reader)
         location = urljoin(reader, response.headers.get("location", ""))
         first_page = urlparse(location).path.rstrip("/").rsplit("/", 1)[-1]
         if not response.is_redirect or not allowed_url(location, ("mangadraft.com",)) or not first_page.isdecimal():
             raise UnsupportedOperation("MangaDraft did not return the chapter's first page")
-        response = await self.ctx.http.get(
-            f"{SITE}/api/reader/listPages", params={"first_page": first_page, "grouped_by_category": "true"},
-            headers={**ANONYMOUS, "Accept": "application/json"}, follow_redirects=False,
+        response = await public_request(
+            self.ctx, f"{SITE}/api/reader/listPages", params={"first_page": first_page, "grouped_by_category": "true"},
+            headers={"Accept": "application/json"}, raise_for_status=False,
         )
         if response.status_code != 200 or "json" not in response.headers.get("content-type", ""):
             raise UnsupportedOperation("The MangaDraft reader refused access")
@@ -274,4 +276,4 @@ class MangaDraftSource(Plugin, SourceProvider):
             and any(str(page.get("id")) == first_page for page in group)
         ), [])
         urls = [str(p.get("url") or "") for p in sorted(pages, key=lambda p: int(p.get("number") or 0))]
-        return await download_images(self.ctx.http, urls, ("mangadraft.com",), dest_dir, progress)
+        return await download_images(self.ctx, urls, ("mangadraft.com",), dest_dir, progress)

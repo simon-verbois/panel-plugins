@@ -31,10 +31,11 @@ from panel.sdk import (
     TestResult,
     UnsupportedOperation,
 )
-from panel.sdk.reader import ANONYMOUS, allowed_url, download_images, get_public_response
+from panel.sdk.plugin import PluginConfig
+from panel.sdk.reader import allowed_url, download_images, get_public_response
 from panel.sdk.types import COMIC_LIKE
 from panel.sdk.utils import format_number, normalize_title, unique
-from panel.sdk.web import ChallengeSolverConfig, WebSession, is_challenge
+from panel.sdk.web import ChallengeError, WebSession, is_challenge
 
 SITE = "https://sushiscan.net"
 CATALOGUE = f"{SITE}/catalogue/"
@@ -225,15 +226,15 @@ def _reader_images(document: BeautifulSoup, reader_url: str) -> list[str]:
     raise UnsupportedOperation("SushiScan did not expose a complete public page list")
 
 
-class SushiScanConfig(ChallengeSolverConfig):
-    """Pages are solved through FlareSolverr when the site shows an anti-bot challenge."""
+class SushiScanConfig(PluginConfig):
+    """Read public catalogue pages in Chrome."""
 
 
 class SushiScanSource(Plugin, SourceProvider):
     manifest = PluginManifest(
         id="sushiscan_source",
         name="SushiScan",
-        version="1.1.4",
+        version="1.1.6",
         description="French SushiScan catalogue, release tracking and public image downloads.",
         author="Panel",
         homepage=CATALOGUE,
@@ -253,14 +254,12 @@ class SushiScanSource(Plugin, SourceProvider):
 
     async def setup(self) -> None:
         self.ctx.http.set_rate_limit(2)
-        self.web = WebSession(self.ctx, self.config)
+        self.web = WebSession(self.ctx)
 
     async def _get(self, url: str, *, params: dict[str, str | int] | None = None) -> BeautifulSoup:
-        headers = await self.web.clearance_headers()
-        response = await self.ctx.http.get(url, params=params, headers=headers or None, raise_for_status=False)
-        if self.web.blocked(response.status_code, response.text) and self.config.solver_url(self.ctx):
-            # Cloudflare challenge: FlareSolverr loads the page in a browser, later requests reuse its cookies.
-            return BeautifulSoup(await self.web.solve(url, params=params), "html.parser")
+        response = await self.web.response(url, params=params)
+        if self.web.blocked(response.status_code, response.text):
+            raise ChallengeError(url)
         if response.status_code == 403:
             raise PluginError("SushiScan refused access to its catalogue (HTTP 403).", status_code=403)
         if response.status_code == 404:
@@ -346,11 +345,11 @@ class SushiScanSource(Plugin, SourceProvider):
         )
         if current is None or not current.downloadable or not current.url:
             raise UnsupportedOperation("This image release is not listed for the SushiScan series")
-        response = await get_public_response(self.ctx.http, current.url, ANONYMOUS, allowed=lambda url: _site_url(url) is not None)
+        response = await get_public_response(self.ctx, current.url, {}, allowed=lambda url: _site_url(url) is not None)
         if response.status_code != 200:
             raise UnsupportedOperation("SushiScan did not serve the public reader")
         reader_url = str(response.url)
         urls = _reader_images(BeautifulSoup(response.text, "html.parser"), reader_url)
         return await download_images(
-            self.ctx.http, urls, _IMAGE_DOMAINS, dest_dir, progress, referer=reader_url, redirect_allowed=_is_reader_image
+            self.ctx, urls, _IMAGE_DOMAINS, dest_dir, progress, referer=reader_url, redirect_allowed=_is_reader_image
         )

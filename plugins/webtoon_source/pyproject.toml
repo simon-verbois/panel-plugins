@@ -1,6 +1,6 @@
 [project]
 name = "panel-webtoon"
-version = "1.0.1"
+version = "1.0.2"
 description = 'WEBTOON catalogue, episode tracking and imports from the public web reader.'
 authors = [{ name = "Panel" }]
 dependencies = []

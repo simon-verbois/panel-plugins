@@ -7,6 +7,10 @@ est refusée.
 
 ## [Non publié]
 
+## [2026.52.6] — 2026-12-26
+
+- Les sources web et les images de MangaDex passent par Chrome. Ces versions doivent être installées avec un Panel qui fournit le nouveau transport navigateur.
+
 ## [2026.52.5] — 2026-12-26
 
 - Les identifiants des sources utilisent le suffixe `_source`. Panel migre les installations existantes.

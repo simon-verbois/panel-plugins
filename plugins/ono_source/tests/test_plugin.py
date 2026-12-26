@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 from io import BytesIO
 
-import httpx
 import pytest
 import respx
 from helpers import make_plugin
@@ -61,16 +60,11 @@ def test_ono_parsers():
 
 
 @respx.mock
-async def test_ono_requires_solver_and_uses_it():
-    plugin = await make_plugin(OnoSource, use_flaresolverr=False)
-    respx.get("https://www.ono.live/webtoon/les-fourmis").mock(return_value=httpx.Response(202, text=""))
+async def test_ono_reports_browser_refusal():
+    plugin = await make_plugin(OnoSource)
+    respx.get("https://www.ono.live/webtoon/les-fourmis").respond(202, text="")
     with pytest.raises(ChallengeError):
         await plugin.get_work("webtoon/les-fourmis")
-    plugin = await make_plugin(OnoSource, flaresolverr_url="http://solver")
-    respx.post("http://solver/v1").mock(
-        return_value=httpx.Response(200, json={"status": "ok", "solution": {"response": _flight(json.dumps(ONO_SERIES)), "cookies": [], "userAgent": "UA"}})
-    )
-    assert (await plugin.get_work("webtoon/les-fourmis")).title == "Les fourmis"
 
 
 @pytest.mark.parametrize("granted", [True, False])
