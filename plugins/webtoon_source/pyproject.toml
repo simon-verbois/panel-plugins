@@ -1,0 +1,21 @@
+[project]
+name = "panel-webtoon"
+version = "1.0.1"
+description = 'WEBTOON catalogue, episode tracking and imports from the public web reader.'
+authors = [{ name = "Panel" }]
+dependencies = []
+
+[project.entry-points."panel.plugins"]
+webtoon_source = "panel_webtoon:WebtoonSource"
+
+[tool.panel]
+name = "WEBTOON"
+capabilities = ['source']
+api_versions = [1]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/panel_webtoon"]

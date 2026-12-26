@@ -7,6 +7,13 @@ est refusée.
 
 ## [Non publié]
 
+## [2026.52.5] — 2026-12-26
+
+- Les identifiants des sources utilisent le suffixe `_source`. Panel migre les installations existantes.
+
+- Chaque plugin fournit ses descriptions dans les sept langues de Panel pour le Marketplace.
+- La source « MangaDex (chapters) » s’appelle désormais « MangaDex ».
+
 ## [2026.52.4] — 2026-12-26
 
 - Dépôt de développement : `index.dev.json` liste les plugins tels qu’ils sont sur `main` du Forgejo, pour les essayer dans Panel sans publier de release sur GitHub. Il est régénéré à chaque release et ne part pas vers GitHub.

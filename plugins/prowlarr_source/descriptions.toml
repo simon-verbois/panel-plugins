@@ -1,0 +1,7 @@
+en = "Finds volumes and chapters on your Prowlarr torrent indexers and downloads them with qBittorrent, Transmission, Deluge or rTorrent, whose download folder must be mounted at the same path in Panel."
+fr = "Recherche des tomes et des chapitres via Prowlarr et les télécharge avec qBittorrent, Transmission, Deluge ou rTorrent. Montez le dossier de téléchargement au même chemin dans Panel."
+de = "Sucht Bände und Kapitel über Prowlarr und lädt sie mit qBittorrent, Transmission, Deluge oder rTorrent herunter. Binden Sie den Downloadordner unter demselben Pfad in Panel ein."
+es = "Busca tomos y capítulos en Prowlarr y los descarga con qBittorrent, Transmission, Deluge o rTorrent. Monta la carpeta de descargas en la misma ruta en Panel."
+it = "Cerca volumi e capitoli tramite Prowlarr e li scarica con qBittorrent, Transmission, Deluge o rTorrent. Monta la cartella dei download in Panel allo stesso percorso."
+pt = "Procura volumes e capítulos através do Prowlarr e descarrega-os com qBittorrent, Transmission, Deluge ou rTorrent. Monte a pasta de transferências no mesmo caminho no Panel."
+nl = "Zoekt delen en hoofdstukken via Prowlarr en downloadt ze met qBittorrent, Transmission, Deluge of rTorrent. Koppel de downloadmap in Panel op hetzelfde pad."

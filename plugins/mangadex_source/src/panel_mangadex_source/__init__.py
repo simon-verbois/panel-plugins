@@ -153,8 +153,8 @@ def parse_chapters(items: list[dict[str, Any]]) -> list[RemoteChapter]:
 class MangaDexSource(Plugin, SourceProvider):
     manifest = PluginManifest(
         id="mangadex_source",
-        name="MangaDex (chapters)",
-        version="1.0.0",
+        name="MangaDex",
+        version="1.0.1",
         description="Chapters published on MangaDex: listing, tracking and downloads through its public API.",
         author="Panel",
         homepage="https://mangadex.org",
@@ -249,7 +249,7 @@ class MangaDexSource(Plugin, SourceProvider):
 
     async def suggest(self, query: SourceQuery) -> CatalogPage:
         """The work the series' metadata already points at, else the works that carry its titles."""
-        if (known := query.external_ids.get("mangadex")) and re.fullmatch(UUID_RE, known):
+        if (known := (query.external_ids.get("mangadex_metadata") or query.external_ids.get("mangadex"))) and re.fullmatch(UUID_RE, known):
             item = (await self._get(f"/manga/{known}", [("includes[]", v) for v in ("author", "artist", "cover_art")])).get("data")
             if item and item.get("id"):
                 entry = self._entry(item)

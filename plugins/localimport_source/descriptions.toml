@@ -1,0 +1,7 @@
+en = "Imports archives dropped in a local folder (one sub-folder per series), by copying or moving them."
+fr = "Importe les archives d’un dossier local, avec un sous-dossier par série, en les copiant ou en les déplaçant."
+de = "Importiert Archive aus einem lokalen Ordner mit einem Unterordner pro Serie. Dateien werden kopiert oder verschoben."
+es = "Importa archivos de una carpeta local, con una subcarpeta por serie, copiándolos o moviéndolos."
+it = "Importa gli archivi da una cartella locale, con una sottocartella per serie, copiandoli o spostandoli."
+pt = "Importa arquivos de uma pasta local, com uma subpasta por série, copiando-os ou movendo-os."
+nl = "Importeert archieven uit een lokale map met één submap per reeks, door bestanden te kopiëren of te verplaatsen."

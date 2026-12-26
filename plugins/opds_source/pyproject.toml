@@ -1,0 +1,21 @@
+[project]
+name = "panel-opds"
+version = "1.0.1"
+description = 'Browse, search and download from OPDS 1.2 / 2.0 catalogues (Komga, Kavita, Calibre-Web, COPS, public libraries...).'
+authors = [{ name = "Panel" }]
+dependencies = []
+
+[project.entry-points."panel.plugins"]
+opds_source = "panel_opds:OpdsSource"
+
+[tool.panel]
+name = "OPDS catalogue"
+capabilities = ['source']
+api_versions = [1]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/panel_opds"]

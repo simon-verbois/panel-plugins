@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build ``index.json``, the file Panel reads, from ``repository.json`` and ``plugins/*/pyproject.toml``.
+"""Build ``index.json`` from repository.json and each plugin's pyproject.toml and descriptions.toml.
 
     scripts/build_index.py --tag 2026.52.1     write the index for this release
     scripts/build_index.py --dev               write index.dev.json: the plugins as they are on `main` of the origin remote
@@ -53,7 +53,7 @@ def read_plugin(directory: Path) -> dict:
         raise fail(f'declare exactly one entry point "{plugin_id}" in [project.entry-points."panel.plugins"]')
     if any(re.match(r"panel($|[^a-z0-9_-])", d, re.I) for d in project.get("dependencies", [])):
         raise fail("do not depend on panel: the host provides it")
-    return {
+    entry = {
         "id": plugin_id,
         "name": panel["name"],
         "description": project["description"],
@@ -62,18 +62,28 @@ def read_plugin(directory: Path) -> dict:
         "capabilities": capabilities,
         "api_versions": panel.get("api_versions", [1]),
     }
+    path = directory / "descriptions.toml"
+    if path.is_file():
+        descriptions = tomllib.loads(path.read_text(encoding="utf-8"))
+        if any(
+            not re.fullmatch(r"[a-z]{2,3}", language) or not isinstance(text, str) or not text.strip()
+            for language, text in descriptions.items()
+        ):
+            raise fail("descriptions.toml needs non-empty descriptions keyed by language code")
+        if descriptions:
+            entry["descriptions"] = descriptions
+            entry["description"] = descriptions.get("en", entry["description"])
+    return entry
 
 
 def build(root: Path, tag: str) -> dict:
     repository = json.loads((root / "repository.json").read_text())
     url = repository["public_url"].rstrip("/")
-    plugins = []
-    for directory in plugin_dirs(root):
-        entry = read_plugin(directory)
+    plugins = [read_plugin(directory) for directory in plugin_dirs(root)]
+    for entry in plugins:
         entry["homepage"] = f"{url}/tree/main/plugins/{entry['id']}"
         # An archive of the release tag: installable without git in the Panel image.
         entry["install"] = f"{url}/archive/refs/tags/{tag}.tar.gz#subdirectory=plugins/{entry['id']}"
-        plugins.append(entry)
     return {"schema": 1, "name": repository["name"], "description": repository["description"], "homepage": url, "plugins": plugins}
 
 
@@ -94,23 +104,21 @@ def build_dev(root: Path, url: str) -> dict:
 
     Meant for a private Forgejo: add ``<url>/raw/branch/main/index.dev.json`` as a repository in Panel."""
     url = url.rstrip("/")
-    plugins = []
-    for directory in plugin_dirs(root):
-        entry = read_plugin(directory)
+    plugins = [read_plugin(directory) for directory in plugin_dirs(root)]
+    for entry in plugins:
         entry["homepage"] = f"{url}/src/branch/main/plugins/{entry['id']}"
         entry["install"] = f"{url}/archive/main.tar.gz#subdirectory=plugins/{entry['id']}"
-        plugins.append(entry)
     name = f"{json.loads((root / 'repository.json').read_text())['name']} (dev)"
     return {"schema": 1, "name": name, "description": "Plugins as they are on main, before any release.", "homepage": url, "plugins": plugins}
 
 
 def stale_dev_index(root: Path) -> bool:
-    """Whether ``index.dev.json`` lists other plugins or versions than the folders (its addresses are not compared)."""
+    """Whether the development index matches the plugin metadata and repository homepage."""
     path = root / "index.dev.json"
     if not path.is_file():
         return False
-    listed = {p["id"]: p["version"] for p in json.loads(path.read_text())["plugins"]}
-    return listed != {p.name: read_plugin(p)["version"] for p in plugin_dirs(root)}
+    data = json.loads(path.read_text())
+    return data["plugins"] != build_dev(root, data["homepage"])["plugins"]
 
 
 def unchanged_versions(root: Path, previous_tag: str) -> list[str]:

@@ -12,15 +12,15 @@ The content sources of Panel. Only download content you are allowed to acquire.
 
 | Id | Source |
 |---|---|
-| `atsumaru` | Atsumaru, for authorized works |
-| `localimport` | Local import folder |
+| `atsumaru_source` | Atsumaru, for authorized works |
+| `localimport_source` | Local import folder |
 | `mangadex_source` | MangaDex chapters |
-| `mangadraft` | MangaDraft public chapters |
-| `ono` | ONO public chapters |
-| `opds` | OPDS 1.2 and 2.0 catalogues |
-| `prowlarr` | Prowlarr torrent indexers, downloading with qBittorrent, Transmission, Deluge 2 or rTorrent |
-| `sushiscan` | SushiScan public reader |
-| `webtoon` | WEBTOON public chapters |
+| `mangadraft_source` | MangaDraft public chapters |
+| `ono_source` | ONO public chapters |
+| `opds_source` | OPDS 1.2 and 2.0 catalogues |
+| `prowlarr_source` | Prowlarr torrent indexers, downloading with qBittorrent, Transmission, Deluge 2 or rTorrent |
+| `sushiscan_source` | SushiScan public reader |
+| `webtoon_source` | WEBTOON public chapters |
 
 ## Layout
 
@@ -31,6 +31,7 @@ CHANGELOG.md
 plugins/
   <id>/                    one folder per plugin, named after its id
     pyproject.toml
+    descriptions.toml      optional Marketplace descriptions by language
     README.md
     src/panel_<id>/__init__.py
     tests/                 optional, no network access (use respx)
@@ -67,6 +68,15 @@ packages = ["src/panel_<id>"]
 The class is written against `panel.sdk` only, and sends HTTP requests through `self.ctx.http`. See the
 [SDK guide](https://github.com/simon-verbois/panel/blob/main/docs/PLUGINS.md).
 
+Add a `descriptions.toml` file in the plugin's folder to translate its Marketplace description.
+Panel uses the current interface language and falls back to the index's default description.
+The generator takes that default from `en` if present, or from `[project].description` in `pyproject.toml`.
+
+```toml
+en = "Searches and downloads books from a catalogue."
+fr = "Recherche et télécharge des livres depuis un catalogue."
+```
+
 Do not edit `index.json` by hand. A modified plugin must get a new version, otherwise the release is refused.
 
 ## Create your own repository
@@ -79,7 +89,8 @@ Any HTTP location serving an `index.json` works:
   "name": "My repository",
   "plugins": [
     {
-      "id": "my-source", "name": "My source", "version": "1.0.0", "description": "…",
+      "id": "my-source", "name": "My source", "version": "1.0.0", "description": "Searches a catalogue.",
+      "descriptions": { "fr": "Recherche dans un catalogue." },
       "capabilities": ["source"], "api_versions": [1],
       "install": "https://example.org/my-source-1.0.0-py3-none-any.whl"
     }
