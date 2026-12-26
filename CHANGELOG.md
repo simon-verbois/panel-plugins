@@ -7,6 +7,10 @@ est refusée.
 
 ## [Non publié]
 
+## [2026.52.4] — 2026-12-26
+
+- Dépôt de développement : `index.dev.json` liste les plugins tels qu’ils sont sur `main` du Forgejo, pour les essayer dans Panel sans publier de release sur GitHub. Il est régénéré à chaque release et ne part pas vers GitHub.
+
 ## [2026.52.3] — 2026-12-26
 
 - Prowlarr 1.1.0 : le plugin s’appelle « Prowlarr » et télécharge aussi avec Transmission, Deluge 2 ou rTorrent, en plus de qBittorrent. Les réglages existants sont repris.

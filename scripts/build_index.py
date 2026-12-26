@@ -2,13 +2,15 @@
 """Build ``index.json``, the file Panel reads, from ``repository.json`` and ``plugins/*/pyproject.toml``.
 
     scripts/build_index.py --tag 2026.52.1     write the index for this release
-    scripts/build_index.py --check             fail if a plugin or the index is invalid
+    scripts/build_index.py --dev               write index.dev.json: the plugins as they are on `main` of the origin remote
+    scripts/build_index.py --check             fail if a plugin or an index is invalid
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -75,6 +77,42 @@ def build(root: Path, tag: str) -> dict:
     return {"schema": 1, "name": repository["name"], "description": repository["description"], "homepage": url, "plugins": plugins}
 
 
+def origin_url(root: Path) -> str:
+    """The http address of the origin remote (``ssh://git@host/owner/name.git`` becomes ``http://host/owner/name``)."""
+    shown = subprocess.run(["git", "-C", str(root), "remote", "get-url", "origin"], capture_output=True, text=True)
+    remote = shown.stdout.strip()
+    if shown.returncode or not remote:
+        raise ValueError("no origin remote: set DEV_URL to the address of the repository")
+    match = re.fullmatch(r"(?:\w+://)?(?:[^@/]+@)?([^/:]+)(?::\d+)?[:/](.+?)(?:\.git)?", remote)
+    if not match:
+        raise ValueError(f"cannot read the origin remote {remote!r}: set DEV_URL to the address of the repository")
+    return f"http://{match[1]}/{match[2]}"
+
+
+def build_dev(root: Path, url: str) -> dict:
+    """An index installing every plugin from the tip of ``main``, to try a change before releasing it.
+
+    Meant for a private Forgejo: add ``<url>/raw/branch/main/index.dev.json`` as a repository in Panel."""
+    url = url.rstrip("/")
+    plugins = []
+    for directory in plugin_dirs(root):
+        entry = read_plugin(directory)
+        entry["homepage"] = f"{url}/src/branch/main/plugins/{entry['id']}"
+        entry["install"] = f"{url}/archive/main.tar.gz#subdirectory=plugins/{entry['id']}"
+        plugins.append(entry)
+    name = f"{json.loads((root / 'repository.json').read_text())['name']} (dev)"
+    return {"schema": 1, "name": name, "description": "Plugins as they are on main, before any release.", "homepage": url, "plugins": plugins}
+
+
+def stale_dev_index(root: Path) -> bool:
+    """Whether ``index.dev.json`` lists other plugins or versions than the folders (its addresses are not compared)."""
+    path = root / "index.dev.json"
+    if not path.is_file():
+        return False
+    listed = {p["id"]: p["version"] for p in json.loads(path.read_text())["plugins"]}
+    return listed != {p.name: read_plugin(p)["version"] for p in plugin_dirs(root)}
+
+
 def unchanged_versions(root: Path, previous_tag: str) -> list[str]:
     """Plugins modified since ``previous_tag`` without a new version: Panel would offer no update."""
     shown = subprocess.run(["git", "-C", str(root), "show", f"{previous_tag}:index.json"], capture_output=True, text=True)
@@ -95,6 +133,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--tag")
+    mode.add_argument("--dev", action="store_true")
     mode.add_argument("--check", action="store_true")
     parser.add_argument("--previous-tag", help="with --tag: require a new version for modified plugins")
     args = parser.parse_args()
@@ -104,8 +143,14 @@ def main() -> None:
             raise ValueError(f"modified since {args.previous_tag}, bump the version of: {', '.join(stale)}")
         path.write_text(json.dumps(build(ROOT, args.tag), indent=2, ensure_ascii=False) + "\n")
         return
+    if args.dev:
+        url = os.environ.get("DEV_URL") or origin_url(ROOT)
+        (ROOT / "index.dev.json").write_text(json.dumps(build_dev(ROOT, url), indent=2, ensure_ascii=False) + "\n")
+        return
     json.loads(path.read_text())
     build(ROOT, "TAG")
+    if stale_dev_index(ROOT):
+        raise ValueError("index.dev.json is out of date: run scripts/build_index.py --dev")
 
 
 if __name__ == "__main__":
