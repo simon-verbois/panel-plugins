@@ -12,7 +12,7 @@ The content sources of Panel. Only download content you are allowed to acquire.
 
 | Id | Source |
 |---|---|
-| `atsumaru_source` | Atsumaru, for authorized works |
+| `atsumaru_source` | Atsumaru |
 | `localimport_source` | Local import folder |
 | `mangadex_source` | MangaDex chapters |
 | `mangadraft_source` | MangaDraft public chapters |

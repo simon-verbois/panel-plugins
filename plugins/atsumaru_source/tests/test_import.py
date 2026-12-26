@@ -7,7 +7,7 @@ from zipfile import ZipFile
 
 import respx
 from flows import image_bytes, make_library
-from panel.models import Book, MediaFile, PluginInstance
+from panel.models import Book, MediaFile
 from sqlalchemy import select
 
 PLUGIN = "atsumaru_source"
@@ -18,11 +18,6 @@ async def test_atsumaru_imports_chapters_and_native_volumes(core, library_dir):
     base = "https://atsu.moe"
     cdn = "https://cdn.atsu.moe"
     work_id = "TestComic"
-    instance, = core.plugins.by_plugin("atsumaru_source")
-    async with core.db.session() as session:
-        record = await session.get(PluginInstance, instance.record_id)
-        record.config = core.plugins.prepare_config("atsumaru_source", {"authorized_works": [f"{base}/manga/{work_id}"]})
-    await core.plugins.reload_instance(instance.record_id)
     instance, = core.plugins.by_plugin("atsumaru_source")
     instance.http.set_rate_limit(None)
 

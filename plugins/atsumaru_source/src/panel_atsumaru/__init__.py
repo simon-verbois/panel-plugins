@@ -26,14 +26,11 @@ from panel.sdk import (
     RemoteChapter,
     RemoteWork,
     SourceProvider,
-    SourceQuery,
     TestResult,
     UnsupportedOperation,
 )
-from panel.sdk.plugin import PluginConfig
 from panel.sdk.reader import allowed_url, download_images, public_request
 from panel.sdk.utils import base_language, clean_description, format_number, unique
-from pydantic import Field, field_validator
 
 SITE = "https://atsu.moe"
 CDN = "https://cdn.atsu.moe"
@@ -49,8 +46,6 @@ _STATUSES = {
     "Hiatus": PublicationStatus.HIATUS,
     "Cancelled": PublicationStatus.ABANDONED,
 }
-_XKCD = "_cdV"  # Randall Munroe, CC BY-NC 2.5. https://xkcd.com/license.html
-_XKCD_CREDIT = "xkcd by Randall Munroe (https://xkcd.com/), CC BY-NC 2.5 (https://xkcd.com/license.html)."
 
 
 def _work_id(value: str) -> str | None:
@@ -61,29 +56,6 @@ def _work_id(value: str) -> str | None:
         return None
     identifier = match[1] or match[2]
     return identifier if _ID.fullmatch(identifier) else None
-
-
-class AtsumaruConfig(PluginConfig):
-    """Keep downloads scoped to works the library can acquire."""
-
-    authorized_works: list[str] = Field(
-        default_factory=lambda: [_XKCD],
-        description="Atsumaru series IDs or links for works you have permission to download. "
-        "The default is xkcd for noncommercial use with attribution.",
-    )
-
-    @field_validator("authorized_works")
-    @classmethod
-    def normalize_work_ids(cls, values: list[str]) -> list[str]:
-        """Store canonical IDs for pasted series or reader links."""
-        ids = []
-        for value in values:
-            value = value.strip()
-            identifier = _work_id(value) or value
-            if not _ID.fullmatch(identifier):
-                raise ValueError(f"Invalid Atsumaru series ID or link: {value}")
-            ids.append(identifier)
-        return list(dict.fromkeys(ids))
 
 
 def _image_url(value: Any, *, pages: bool = False) -> str | None:
@@ -112,15 +84,11 @@ def _entry(item: dict[str, Any]) -> CatalogEntry | None:
     if isinstance(poster, dict):
         poster = poster.get("mediumImage") or poster.get("image")
     summary = clean_description(item.get("synopsis")) or None
-    authors = _names(item.get("authors") or [])
-    if identifier == _XKCD:
-        authors = unique(["Randall Munroe", *authors])
-        summary = " ".join(part for part in (_XKCD_CREDIT, summary) if part)
     return CatalogEntry(
         remote_id=identifier, title=title, url=f"{SITE}/manga/{identifier}",
         alt_titles=unique([item.get("title"), *(item.get("otherNames") or [])]),
         media_type=_TYPES.get(item.get("type"), MediaType.COMIC), language="en",
-        authors=authors, genres=_names(item.get("genres") or []),
+        authors=_names(item.get("authors") or []), genres=_names(item.get("genres") or []),
         status=_STATUSES.get(item.get("status")), summary=summary,
         cover_url=_image_url(item.get("posterMedium") or item.get("mediumImage") or poster or item.get("image")),
     )
@@ -139,7 +107,7 @@ def _volume_ranges(items: list[dict[str, Any]]) -> list[tuple[str, float, float]
 
 
 def _release(
-    item: dict[str, Any], work_id: str, groups: dict[str, str], volumes: list[tuple[str, float, float]], *, authorized: bool,
+    item: dict[str, Any], work_id: str, groups: dict[str, str], volumes: list[tuple[str, float, float]],
 ) -> RemoteChapter | None:
     identifier, number = item.get("id"), item.get("number")
     if not isinstance(identifier, str) or not _ID.fullmatch(identifier) or not isinstance(number, (int, float)):
@@ -151,7 +119,7 @@ def _release(
     volume_number = format_number(is_volume[1]) if is_volume else next(iter(matching)) if len(matching) == 1 else None
     created = item.get("createdAt")
     page_count = item.get("pageCount")
-    downloadable = authorized and not (item.get("locked") or item.get("isLocked")) and isinstance(page_count, int) and page_count > 0
+    downloadable = not (item.get("locked") or item.get("isLocked")) and isinstance(page_count, int) and page_count > 0
     return RemoteChapter(
         remote_id=identifier, title=title, kind=BookKind.VOLUME if is_volume else BookKind.CHAPTER,
         number=volume_number if is_volume else chapter_number, volume=volume_number, language="en",
@@ -164,15 +132,13 @@ def _release(
 
 
 class AtsumaruSource(Plugin, SourceProvider):
-    """List English comic releases and import eligible public reader pages."""
+    """List English comic releases and import public reader pages."""
 
     manifest = PluginManifest(
-        id="atsumaru_source", name="Atsumaru", version="1.0.2", author="Panel", homepage=SITE, license="MIT",
-        description="English comic catalogue, chapter and volume tracking, and imports for authorized works.",
+        id="atsumaru_source", name="Atsumaru", version="1.1.0", author="Panel", homepage=SITE, license="MIT",
+        description="English comic catalogue with chapter and volume tracking and imports.",
         permissions=(Permission.NETWORK, Permission.FILESYSTEM_WRITE), tags=("catalogue", "en"),
     )
-    config_model = AtsumaruConfig
-    config: AtsumaruConfig
     auto_instance = True
     supports_download: ClassVar = True
     media_types: ClassVar = frozenset({*_TYPES.values(), MediaType.WEBTOON})
@@ -209,11 +175,6 @@ class AtsumaruSource(Plugin, SourceProvider):
         entries = [entry for hit in data["hits"] if (entry := _entry(hit["document"]))]
         return CatalogPage(entries=entries, page=page, has_next=page * _PAGE_SIZE < data["found"])
 
-    async def suggest(self, query: SourceQuery) -> CatalogPage:
-        """Suggest titles eligible for acquisition by this instance."""
-        result = await self.search(query.title, filters={"language": query.language} if query.language else None)
-        return CatalogPage(entries=[entry for entry in result.entries if entry.remote_id in self.config.authorized_works])
-
     async def browse(
         self, kind: BrowseKind = BrowseKind.LATEST, *, page: int = 1, filters: dict[str, Any] | None = None
     ) -> CatalogPage:
@@ -235,8 +196,7 @@ class AtsumaruSource(Plugin, SourceProvider):
         """Fetch all public releases and attach the published volume ranges."""
         if not _ID.fullmatch(remote_id):
             raise NotFoundError("Invalid Atsumaru series ID")
-        authorized = remote_id in self.config.authorized_works
-        key = f"work:v1:{remote_id}:{authorized}"
+        key = f"work:v2:{remote_id}"
         if (cached := await self.ctx.cache.get(key)) is not None:
             return RemoteWork.model_validate(cached)
         data = (await self._get("/api/manga/page", {"id": remote_id})).get("mangaPage")
@@ -252,7 +212,7 @@ class AtsumaruSource(Plugin, SourceProvider):
         locked_ids = {item.get("id") if isinstance(item, dict) else item for item in data.get("lockedChapters") or []}
         releases = {
             release.remote_id: release for item in chapters
-            if item.get("id") not in locked_ids and (release := _release(item, remote_id, groups, volumes, authorized=authorized))
+            if item.get("id") not in locked_ids and (release := _release(item, remote_id, groups, volumes))
         }
         work = RemoteWork(**entry.model_dump(), chapters=list(releases.values()))
         await self.ctx.cache.set(key, work.model_dump(mode="json"), ttl_seconds=300)
@@ -266,8 +226,6 @@ class AtsumaruSource(Plugin, SourceProvider):
         self, work_id: str, chapter: RemoteChapter, dest_dir: Path, progress: ProgressCallback,
     ) -> DownloadResult:
         """Download a complete ordered image release from the public reader."""
-        if work_id not in self.config.authorized_works:
-            raise UnsupportedOperation("This work is outside this Atsumaru instance's authorized downloads.")
         release = next((item for item in await self.list_chapters(work_id) if item.remote_id == chapter.remote_id), None)
         if release is None or not release.downloadable:
             raise UnsupportedOperation("Atsumaru did not list this release as a public comic.")

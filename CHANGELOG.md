@@ -7,6 +7,10 @@ est refusée.
 
 ## [Non publié]
 
+## [2026.52.8] — 2026-12-26
+
+- Atsumaru 1.1.0 : la liste « Authorized Works » disparaît, toutes les séries du catalogue peuvent être téléchargées. La source est aussi proposée pour toutes les séries de la bibliothèque qu’elle connaît.
+
 ## [2026.52.7] — 2026-12-26
 
 - MangaDex 1.0.3 : les pages sont de nouveau lues avec le client HTTP, comme le reste de son API. Avec Chrome, une partie des chapitres échouait en 404. Demande Panel 2026.52.87 ou plus récent.
