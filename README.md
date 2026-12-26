@@ -18,7 +18,7 @@ The content sources of Panel. Only download content you are allowed to acquire.
 | `mangadraft` | MangaDraft public chapters |
 | `ono` | ONO public chapters |
 | `opds` | OPDS 1.2 and 2.0 catalogues |
-| `prowlarr` | Prowlarr torrent indexers with qBittorrent |
+| `prowlarr` | Prowlarr torrent indexers, downloading with qBittorrent, Transmission, Deluge 2 or rTorrent |
 | `sushiscan` | SushiScan public reader |
 | `webtoon` | WEBTOON public chapters |
 

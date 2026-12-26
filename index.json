@@ -17,7 +17,7 @@
         1
       ],
       "homepage": "https://github.com/simon-verbois/panel-plugins/tree/main/plugins/atsumaru",
-      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.2.tar.gz#subdirectory=plugins/atsumaru"
+      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.3.tar.gz#subdirectory=plugins/atsumaru"
     },
     {
       "id": "localimport",
@@ -32,7 +32,7 @@
         1
       ],
       "homepage": "https://github.com/simon-verbois/panel-plugins/tree/main/plugins/localimport",
-      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.2.tar.gz#subdirectory=plugins/localimport"
+      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.3.tar.gz#subdirectory=plugins/localimport"
     },
     {
       "id": "mangadex_source",
@@ -47,7 +47,7 @@
         1
       ],
       "homepage": "https://github.com/simon-verbois/panel-plugins/tree/main/plugins/mangadex_source",
-      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.2.tar.gz#subdirectory=plugins/mangadex_source"
+      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.3.tar.gz#subdirectory=plugins/mangadex_source"
     },
     {
       "id": "mangadraft",
@@ -62,7 +62,7 @@
         1
       ],
       "homepage": "https://github.com/simon-verbois/panel-plugins/tree/main/plugins/mangadraft",
-      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.2.tar.gz#subdirectory=plugins/mangadraft"
+      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.3.tar.gz#subdirectory=plugins/mangadraft"
     },
     {
       "id": "ono",
@@ -77,7 +77,7 @@
         1
       ],
       "homepage": "https://github.com/simon-verbois/panel-plugins/tree/main/plugins/ono",
-      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.2.tar.gz#subdirectory=plugins/ono"
+      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.3.tar.gz#subdirectory=plugins/ono"
     },
     {
       "id": "opds",
@@ -92,13 +92,13 @@
         1
       ],
       "homepage": "https://github.com/simon-verbois/panel-plugins/tree/main/plugins/opds",
-      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.2.tar.gz#subdirectory=plugins/opds"
+      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.3.tar.gz#subdirectory=plugins/opds"
     },
     {
       "id": "prowlarr",
-      "name": "Prowlarr + qBittorrent",
-      "description": "Finds volumes and chapters on your Prowlarr torrent indexers and downloads them with qBittorrent, whose download folder must be mounted at the same path in Panel.",
-      "version": "1.0.0",
+      "name": "Prowlarr",
+      "description": "Finds volumes and chapters on your Prowlarr torrent indexers and downloads them with qBittorrent, Transmission, Deluge or rTorrent, whose download folder must be mounted at the same path in Panel.",
+      "version": "1.1.0",
       "author": "Panel",
       "capabilities": [
         "source"
@@ -107,7 +107,7 @@
         1
       ],
       "homepage": "https://github.com/simon-verbois/panel-plugins/tree/main/plugins/prowlarr",
-      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.2.tar.gz#subdirectory=plugins/prowlarr"
+      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.3.tar.gz#subdirectory=plugins/prowlarr"
     },
     {
       "id": "sushiscan",
@@ -122,7 +122,7 @@
         1
       ],
       "homepage": "https://github.com/simon-verbois/panel-plugins/tree/main/plugins/sushiscan",
-      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.2.tar.gz#subdirectory=plugins/sushiscan"
+      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.3.tar.gz#subdirectory=plugins/sushiscan"
     },
     {
       "id": "webtoon",
@@ -137,7 +137,7 @@
         1
       ],
       "homepage": "https://github.com/simon-verbois/panel-plugins/tree/main/plugins/webtoon",
-      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.2.tar.gz#subdirectory=plugins/webtoon"
+      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.3.tar.gz#subdirectory=plugins/webtoon"
     }
   ]
 }

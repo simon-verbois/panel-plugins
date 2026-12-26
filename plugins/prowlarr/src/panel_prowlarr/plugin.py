@@ -1,11 +1,11 @@
-"""Prowlarr source: volumes and chapters found on torrent indexers, downloaded by qBittorrent.
+"""Prowlarr source: volumes and chapters found on torrent indexers, downloaded by a torrent client.
 
 A *work* is a title. Its *chapters* are the numbered volumes and chapters announced by the releases that carry
 exactly that title, whether they are sold one by one or in a pack ("Kingdom T01-T69"). Panel decides
 which ones it wants; the best release is looked up again when the download starts, so a dead
 torrent is never remembered.
 
-Downloads follow Radarr and Sonarr: the torrent gets a dedicated qBittorrent category, only the
+Downloads follow Radarr and Sonarr: the torrent gets a dedicated category (or label), only the
 wanted files of a pack are selected, finished files are *copied* and the torrent keeps seeding.
 """
 
@@ -21,7 +21,7 @@ from collections import Counter, defaultdict
 from collections.abc import Coroutine
 from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
-from typing import Any, ClassVar
+from typing import Any, ClassVar, Literal
 
 import httpx
 from panel.sdk import (
@@ -49,9 +49,9 @@ from panel.sdk import (
     TestResult,
 )
 from panel.sdk.utils import normalize_title
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 
-from panel_prowlarr.qbittorrent import QBittorrent, magnet_hash, torrent_files, torrent_hash
+from panel_prowlarr.clients import CLIENTS
 from panel_prowlarr.releases import (
     DEFAULT_INDEXER_PRIORITY,
     FORMATS,
@@ -63,6 +63,7 @@ from panel_prowlarr.releases import (
     related_to,
     releases_of,
 )
+from panel_prowlarr.torrent import magnet_hash, torrent_files, torrent_hash
 
 BOOKS = 7000  # Newznab "Books" and its sub-categories
 CACHE_SECONDS = 900
@@ -87,7 +88,7 @@ PACK_CACHE_SECONDS = 90 * 86400  # a torrent never changes
 MAX_STORED_TORRENT_BYTES = 8 * 1024 * 1024
 SUFFIXES = {".cbz", ".zip", ".cbr", ".rar", ".cb7", ".7z", ".epub", ".pdf"}
 FAILED_STATES = {"error", "missingFiles"}
-#: States where no progress is normal: queue, checks, or a pause decided in qBittorrent.
+#: States where no progress is normal: queue, checks, or a pause decided in the client.
 WAITING_STATES = {"queuedDL", "pausedDL", "stoppedDL", "checkingDL", "checkingResumeData", "allocating", "moving"}
 _REMOTE_RE = re.compile(r"(volume|chapter):(\d{1,4}):([\w-]*)")
 
@@ -95,12 +96,27 @@ _REMOTE_RE = re.compile(r"(volume|chapter):(\d{1,4}):([\w-]*)")
 class ProwlarrConfig(PluginConfig):
     url: str = Field(description="URL of Prowlarr")
     api_key: SecretStr = Field(description="Prowlarr API key (Settings → General)")
-    qbittorrent_url: str = Field(description="URL of the qBittorrent web interface")
-    qbittorrent_username: str = Field("admin", description="qBittorrent user name")
-    qbittorrent_password: SecretStr = Field(description="qBittorrent password")
-    category: str = Field("panel", min_length=1, description="qBittorrent category of Panel's torrents")
+    client: Literal["qbittorrent", "transmission", "deluge", "rtorrent"] = Field("qbittorrent", description="Torrent client")
+    client_url: str = Field(description="URL of the torrent client: web interface of qBittorrent, Transmission or Deluge, XML-RPC address of rTorrent")
+    client_username: str = Field("", description="User name of the torrent client (not used by Deluge)")
+    client_password: SecretStr = Field(SecretStr(""), description="Password of the torrent client")
+    category: str = Field("panel", pattern=r"^[A-Za-z0-9_-]+$", description="Category or label of Panel's torrents")
     min_seeders: int = Field(1, ge=0, description="Releases with fewer seeders are not downloaded")
     stalled_hours: int = Field(24, ge=1, description="Give up when a torrent has not progressed for this long")
+
+    @classmethod
+    def upgrade(cls, stored: dict[str, Any]) -> dict[str, Any]:
+        """Version 1.0 only knew qBittorrent and named these settings after it."""
+        renamed = dict(stored)
+        for key in ("url", "username", "password"):
+            if f"qbittorrent_{key}" in renamed:
+                renamed.setdefault(f"client_{key}", renamed.pop(f"qbittorrent_{key}"))
+        return renamed
+
+    @model_validator(mode="before")
+    @classmethod
+    def _upgrade(cls, data: Any) -> Any:
+        return cls.upgrade(data) if isinstance(data, dict) else data
 
 
 class _Stalled(TemporaryError):
@@ -119,9 +135,9 @@ class _Grab:
 class ProwlarrSource(Plugin, SourceProvider):
     manifest = PluginManifest(
         id="prowlarr",
-        name="Prowlarr + qBittorrent",
-        version="1.0.0",
-        description="Finds volumes and chapters on your Prowlarr torrent indexers and downloads them with qBittorrent, whose download folder must be mounted at the same path in Panel.",
+        name="Prowlarr",
+        version="1.1.0",
+        description="Finds volumes and chapters on your Prowlarr torrent indexers and downloads them with qBittorrent, Transmission, Deluge or rTorrent, whose download folder must be mounted at the same path in Panel.",
         author="Panel",
         homepage="https://prowlarr.com",
         license="MIT",
@@ -139,14 +155,11 @@ class ProwlarrSource(Plugin, SourceProvider):
     supports_options: ClassVar = True
 
     async def setup(self) -> None:
-        for url in (self.config.url, self.config.qbittorrent_url):
+        for url in (self.config.url, self.config.client_url):
             if not url.startswith(("http://", "https://")):
-                raise ConfigurationError("The Prowlarr and qBittorrent URLs must start with http:// or https://")
-        self._qbit = QBittorrent(
-            self.ctx.http,
-            self.config.qbittorrent_url,
-            self.config.qbittorrent_username,
-            self.config.qbittorrent_password.get_secret_value(),
+                raise ConfigurationError("The Prowlarr and torrent client URLs must start with http:// or https://")
+        self._client = CLIENTS[self.config.client](
+            self.ctx.http, self.config.client_url, self.config.client_username, self.config.client_password.get_secret_value()
         )
         self._languages: set[str] = set()
         #: ``(time, releases, every indexer answered)``
@@ -276,11 +289,11 @@ class ProwlarrSource(Plugin, SourceProvider):
         indexers = await self._indexers()
         if not indexers:
             return TestResult(ok=False, message="Prowlarr has no enabled torrent indexer")
-        version = await self._qbit.version()
-        folder = await self._qbit.save_path()
+        version = await self._client.version()
+        folder = await self._client.save_path()
         if not await asyncio.to_thread(Path(folder).is_dir):
-            return TestResult(ok=False, message=f"Panel cannot read {folder}: mount the qBittorrent download folder at the same path")
-        return TestResult(ok=True, message=f"{len(indexers)} indexers, qBittorrent {version}, downloads in {folder}")
+            return TestResult(ok=False, message=f"Panel cannot read {folder}: mount the {self._client.name} download folder at the same path")
+        return TestResult(ok=True, message=f"{len(indexers)} indexers, {self._client.name} {version}, downloads in {folder}")
 
     # ------------------------------------------------------------------ #
     # Catalogue
@@ -595,32 +608,35 @@ class ProwlarrSource(Plugin, SourceProvider):
         raise PluginError("The indexer link redirects too many times")
 
     async def _grab(self, release: Release, number: int, *, patient: bool = True) -> _Grab:
-        """Have qBittorrent download the wanted file of a release, and only that one."""
+        """Have the torrent client download the wanted file of a release, and only that one."""
         torrent, content, magnet = await self._torrent(release, patient=patient)
         async with self._grab_lock:
-            info = await self._qbit.info(torrent)
+            info = await self._client.info(torrent)
             added = info is None
             if added:
-                await self._qbit.add(self.config.category, torrent=content, magnet=magnet)
-            managed = added or (info or {}).get("category") == self.config.category
+                await self._client.add(self.config.category, torrent_id=torrent, torrent=content, magnet=magnet)
+                # A client without categories (Deluge without its Label plugin) must still know which torrents are Panel's.
+                await self.ctx.cache.set(f"added:{torrent}", True, ttl_seconds=PACK_CACHE_SECONDS)
+            managed = added or (info or {}).get("category") == self.config.category.lower() or (info or {}).get("category") == self.config.category
+            managed = managed or bool(await self.ctx.cache.get(f"added:{torrent}"))
             files = await self._files(torrent)
             chosen = _pick(files, number, chapter=release.chapters)
             if chosen is None:
                 if added:
-                    await self._qbit.delete(torrent)
+                    await self._client.delete(torrent)
                 raise PluginError(f"{'chapter' if release.chapters else 'volume'} {number} not found among its {len(files)} files" if files else "its file list could not be read")
             if added:
-                await self._qbit.set_priority(torrent, [f["index"] for f in files if f["index"] != chosen["index"]], 0)
+                await self._client.set_priority(torrent, [f["index"] for f in files if f["index"] != chosen["index"]], 0)
             if chosen.get("priority") == 0:
-                await self._qbit.set_priority(torrent, [chosen["index"]], 1)
+                await self._client.set_priority(torrent, [chosen["index"]], 1)
             if managed and chosen.get("progress", 0) < 1:
-                await self._qbit.start(torrent)
+                await self._client.start(torrent)
             return _Grab(torrent, chosen["index"], chosen["name"], managed)
 
     async def _files(self, torrent: str) -> list[dict[str, Any]]:
         """The torrent appears shortly after it was added; a magnet first has to find its metadata."""
         for _ in range(30):
-            if files := await self._qbit.files(torrent):
+            if files := await self._client.files(torrent):
                 return files
             await asyncio.sleep(POLL_SECONDS / 5)
         return []
@@ -628,13 +644,13 @@ class ProwlarrSource(Plugin, SourceProvider):
     async def _wait(self, grab: _Grab, progress: ProgressCallback, patience: float) -> Path:
         last_done, last_change = -1, time.monotonic()
         while True:
-            info = await self._qbit.info(grab.torrent)
-            file = next((f for f in await self._qbit.files(grab.torrent) if f["index"] == grab.index), None)
+            info = await self._client.info(grab.torrent)
+            file = next((f for f in await self._client.files(grab.torrent) if f["index"] == grab.index), None)
             if info is None or file is None:
-                raise TemporaryError("The torrent was removed from qBittorrent")
+                raise TemporaryError(f"The torrent was removed from {self._client.name}")
             state = info.get("state", "")
             if state in FAILED_STATES:
-                raise TemporaryError(f"qBittorrent reports an error on the torrent ({state})")
+                raise TemporaryError(f"{self._client.name} reports an error on the torrent")
             size, done = int(file["size"]), int(file["size"] * file["progress"])
             await progress(done, size)
             if file["progress"] >= 1 and state != "moving":
@@ -645,7 +661,7 @@ class ProwlarrSource(Plugin, SourceProvider):
                 if time.monotonic() - last_change > 60:
                     raise ConfigurationError(
                         f"Panel cannot read {Path(info.get('save_path') or '/') / file['name']}: "
-                        "mount the qBittorrent download folder at the same path"
+                        f"mount the {self._client.name} download folder at the same path"
                     )
             if done != last_done or state in WAITING_STATES:
                 last_done, last_change = done, time.monotonic()
@@ -661,7 +677,7 @@ class ProwlarrSource(Plugin, SourceProvider):
         target = dest_dir / source.name
         try:
             await asyncio.to_thread(shutil.copyfile, source, target)
-        except OSError as exc:  # e.g. qBittorrent moved it out of its temporary folder meanwhile
+        except OSError as exc:  # e.g. the client moved it out of its temporary folder meanwhile
             raise TemporaryError(f"Could not copy {source.name}: {exc.strerror}") from exc
         return DownloadResult(path=target, format=fmt)
 
@@ -671,12 +687,12 @@ class ProwlarrSource(Plugin, SourceProvider):
             return
         try:
             async with asyncio.timeout(15), self._grab_lock:
-                files = await self._qbit.files(grab.torrent)
+                files = await self._client.files(grab.torrent)
                 if any(f["index"] == grab.index and f["progress"] >= 1 for f in files):
                     return
-                await self._qbit.set_priority(grab.torrent, [grab.index], 0)
+                await self._client.set_priority(grab.torrent, [grab.index], 0)
                 if not any(f["priority"] and f["index"] != grab.index for f in files):
-                    await self._qbit.stop(grab.torrent)
+                    await self._client.stop(grab.torrent)
         except (PluginError, TimeoutError) as exc:
             self.ctx.logger.warning("Could not stop the torrent of %s: %s", PurePosixPath(grab.name).name, exc)
 

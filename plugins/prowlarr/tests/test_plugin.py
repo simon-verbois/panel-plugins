@@ -20,12 +20,12 @@ from panel.sdk import (
     TemporaryError,
 )
 from panel_prowlarr import ProwlarrSource, plugin
-from panel_prowlarr.qbittorrent import magnet_hash, torrent_files, torrent_hash
 from panel_prowlarr.releases import file_chapters, file_volumes, parse_release, releases_of
+from panel_prowlarr.torrent import magnet_hash, torrent_files, torrent_hash
 
 PROWLARR = "http://prowlarr.test"
 QBIT = "http://qbit.test/api/v2/"
-CONFIG = {"url": PROWLARR, "api_key": "secret", "qbittorrent_url": "http://qbit.test/", "qbittorrent_password": "pw"}
+CONFIG = {"url": PROWLARR, "api_key": "secret", "client_url": "http://qbit.test/", "client_password": "pw"}
 
 
 def item(title: str, *, seeders: int = 10, **extra):
@@ -295,7 +295,7 @@ async def test_configuration_problems_are_explained(web, tmp_path):
     qbit.folder = tmp_path / "elsewhere"
     assert "mount" in (await source.test()).message
 
-    refused = await make_plugin(ProwlarrSource, **CONFIG | {"qbittorrent_password": "wrong"})
+    refused = await make_plugin(ProwlarrSource, **CONFIG | {"client_password": "wrong"})
     with pytest.raises(AuthenticationError):
         await refused.test()
     with pytest.raises(ConfigurationError):

@@ -1,7 +1,7 @@
 [project]
 name = "panel-prowlarr"
-version = "1.0.0"
-description = 'Finds volumes and chapters on your Prowlarr torrent indexers and downloads them with qBittorrent, whose download folder must be mounted at the same path in Panel.'
+version = "1.1.0"
+description = 'Finds volumes and chapters on your Prowlarr torrent indexers and downloads them with qBittorrent, Transmission, Deluge or rTorrent, whose download folder must be mounted at the same path in Panel.'
 authors = [{ name = "Panel" }]
 dependencies = []
 
@@ -9,7 +9,7 @@ dependencies = []
 prowlarr = "panel_prowlarr:ProwlarrSource"
 
 [tool.panel]
-name = "Prowlarr + qBittorrent"
+name = "Prowlarr"
 capabilities = ['source']
 api_versions = [1]
 

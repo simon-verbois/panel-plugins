@@ -7,6 +7,10 @@ est refusée.
 
 ## [Non publié]
 
+## [2026.52.3] — 2026-12-26
+
+- Prowlarr 1.1.0 : le plugin s’appelle « Prowlarr » et télécharge aussi avec Transmission, Deluge 2 ou rTorrent, en plus de qBittorrent. Les réglages existants sont repris.
+
 ## [2026.52.2] — 2026-12-26
 
 - Les sources sortent de Panel et arrivent ici : MangaDex (chapitres), WEBTOON, ONO, MangaDraft, SushiScan, Atsumaru, Prowlarr, OPDS et import local.
