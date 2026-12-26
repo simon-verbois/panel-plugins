@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "name": "Panel plugins",
+  "description": "Official community plugin repository for Panel.",
+  "homepage": "https://github.com/simon-verbois/panel-plugins",
+  "plugins": []
+}

@@ -1,0 +1,12 @@
+# Historique des versions
+
+Les notes sont ajoutées sous « Non publié » au fil des commits. `scripts/release.sh`
+crée ensuite la section datée de la release, avec une version au format `YYYY.W.N`
+(année ISO, semaine ISO, numéro de release dans la semaine). Une release sans note
+est refusée.
+
+## [Non publié]
+
+## [2026.52.1] — 2026-12-26
+
+- Création du dépôt : structure `plugins/<id>/`, index généré, contrôles et publication sur GitHub. Aucun plugin pour l’instant.

@@ -1,0 +1,82 @@
+# Panel plugins
+
+Plugin repository for [Panel](https://github.com/simon-verbois/panel). Add it from **System → Marketplace → Repositories** with:
+
+```
+https://github.com/simon-verbois/panel-plugins
+```
+
+## Layout
+
+```
+repository.json            name, description and public URL of the repository
+index.json                 generated at each release; the file Panel reads
+CHANGELOG.md
+plugins/
+  <id>/                    one folder per plugin, named after its id
+    pyproject.toml
+    README.md
+    src/panel_<id>/__init__.py
+    tests/                 optional, no network access (use respx)
+```
+
+## Add a plugin
+
+`plugins/<id>/pyproject.toml`:
+
+```toml
+[project]
+name = "panel-<id>"
+version = "1.0.0"                      # same as manifest.version
+description = "One sentence."
+authors = [{ name = "You" }]
+dependencies = []                      # never "panel": the host provides it
+
+[project.entry-points."panel.plugins"]
+<id> = "panel_<id>:MyPlugin"           # one plugin per folder
+
+[tool.panel]
+name = "My plugin"
+capabilities = ["source"]
+api_versions = [1]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/panel_<id>"]
+```
+
+The class is written against `panel.sdk` only, and sends HTTP requests through `self.ctx.http`. See the
+[SDK guide](https://github.com/simon-verbois/panel/blob/main/docs/PLUGINS.md).
+
+Do not edit `index.json` by hand. A modified plugin must get a new version, otherwise the release is refused.
+
+## Create your own repository
+
+Any HTTP location serving an `index.json` works:
+
+```json
+{
+  "schema": 1,
+  "name": "My repository",
+  "plugins": [
+    {
+      "id": "my-source", "name": "My source", "version": "1.0.0", "description": "…",
+      "capabilities": ["source"], "api_versions": [1],
+      "install": "https://example.org/my-source-1.0.0-py3-none-any.whl"
+    }
+  ]
+}
+```
+
+`install` is a wheel URL, a source archive URL (with `#subdirectory=…` if needed) or a pip requirement.
+
+## Checks and releases
+
+```bash
+scripts/check.sh                       # needs Docker and Panel's sources (../panel or PANEL_SOURCE)
+```
+
+Releases use `YYYY.W.N` tags.
