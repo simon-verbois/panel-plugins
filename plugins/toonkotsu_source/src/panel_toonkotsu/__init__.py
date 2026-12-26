@@ -176,7 +176,7 @@ def _write_page(content: bytes, folder: Path, number: int) -> int:
 
 class ToonkotsuSource(Plugin, SourceProvider):
     manifest = PluginManifest(
-        id="toonkotsu_source", name="Toonkotsu", version="1.1.0", author="Panel", homepage=SITE, license="MIT",
+        id="toonkotsu_source", name="Toonkotsu", version="1.1.1", author="Panel", homepage=SITE, license="MIT",
         description="Toonkotsu catalogue, chapter tracking and imports from its public reader.",
         permissions=(Permission.NETWORK, Permission.FILESYSTEM_WRITE), tags=("catalogue", "en"),
     )

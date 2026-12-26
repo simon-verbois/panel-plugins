@@ -1,7 +1,7 @@
 [project]
 name = "panel-ono"
-version = "1.0.2"
-description = 'ONO (ono.live) French webtoon & manga catalogue: rankings, series metadata, new and upcoming episodes. Requires Google Chrome.'
+version = "1.0.3"
+description = 'ONO (ono.live) French webtoon & manga catalogue: rankings, series metadata, new and upcoming episodes.'
 authors = [{ name = "Panel" }]
 dependencies = []
 

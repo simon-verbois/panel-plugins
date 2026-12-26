@@ -154,7 +154,7 @@ class MangaDexSource(Plugin, SourceProvider):
     manifest = PluginManifest(
         id="mangadex_source",
         name="MangaDex",
-        version="1.0.3",
+        version="1.0.4",
         description="Chapters published on MangaDex: listing, tracking and downloads through its public API.",
         author="Panel",
         homepage="https://mangadex.org",

@@ -6,7 +6,7 @@ import io
 from pathlib import Path
 
 import pytest
-from helpers import MockChrome
+from helpers import impersonator
 from panel.config import Settings
 from panel.core.context import PanelCore
 from panel.models import Library
@@ -15,8 +15,8 @@ from PIL import Image
 
 @pytest.fixture
 async def core(request, tmp_path: Path, monkeypatch):
-    # curl would reach the network: every page goes through the mocked Chrome instead.
-    monkeypatch.setattr("panel.core.plugins.impersonate_chrome", None, raising=False)
+    # curl would reach the network, out of the reach of respx.
+    monkeypatch.setattr("panel.core.plugins.impersonate_chrome", impersonator)
     settings = Settings(
         data_dir=tmp_path / "data",
         run_background=False,
@@ -24,7 +24,6 @@ async def core(request, tmp_path: Path, monkeypatch):
         disabled_plugins="anilist,bedetheque,bnf,googlebooks,mangadex,mangaupdates,openlibrary,wikipedia",
     )
     panel = PanelCore(settings)
-    panel.plugins.web_browser = MockChrome()
     await panel.start()
     await panel.plugins.ensure_default_instances(installed=request.module.PLUGIN)
     try:

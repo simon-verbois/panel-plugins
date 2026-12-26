@@ -87,7 +87,7 @@ async def test_the_pages_come_from_the_home_server_in_order(tmp_path):
     respx.get(f"{HOME}/data/h/1-a.png").respond(content=red)
     respx.get(f"{HOME}/data/h/2-b.png").respond(content=blue)
     source = await make_plugin(MangaDexSource)
-    source.ctx.web_browser = None  # MangaDex@Home belongs to the API: no browser
+    source.ctx.http.impersonate = None  # MangaDex@Home belongs to the API: no impersonation
     result = await source.download(MID, (await _one(source)), tmp_path, no_progress)
     assert result.format == FileFormat.IMAGES and result.pages == 2
     assert [p.read_bytes() for p in sorted(result.path.iterdir())] == [red, blue]

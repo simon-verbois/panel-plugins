@@ -1,6 +1,5 @@
 """ONO (ono.live) catalogue: French webtoons and manga, release tracking and calendar.
 
-Catalogue and public reader requests use Google Chrome.
 
 Series pages embed their data (Next.js server components): title, summary, authors,
 genres, tags, status, published episodes and *upcoming episodes with their release
@@ -176,8 +175,8 @@ class OnoSource(Plugin, SourceProvider):
     manifest = PluginManifest(
         id="ono_source",
         name="ONO",
-        version="1.0.2",
-        description="ONO (ono.live) French webtoon & manga catalogue: rankings, series metadata, new and upcoming episodes. Requires Google Chrome.",
+        version="1.0.3",
+        description="ONO (ono.live) French webtoon & manga catalogue: rankings, series metadata, new and upcoming episodes.",
         author="Panel",
         homepage="https://www.ono.live/",
         license="MIT",

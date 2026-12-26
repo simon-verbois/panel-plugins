@@ -6,6 +6,13 @@ ISO week, release number within the week). A release without notes is refused.
 
 ## [Unreleased]
 
+## [2026.52.14] — 2026-12-26
+
+- MangaDex 1.0.4, SushiScan 1.1.8 and Toonkotsu 1.1.1: tests only, no change of behaviour.
+
+- MangaFire 1.1.0: no longer needs Google Chrome. It calls the site's API, signed by the site's own script in Panel's JavaScript sandbox: faster, and chapters are read by the list. Requires Panel 2026.52.100 or later.
+- ONO 1.0.3: description without the Google Chrome requirement.
+
 ## [2026.52.13] — 2026-12-26
 
 - Toonkotsu 1.1.0: no longer needs Google Chrome. Its pages are read directly once FlareSolverr has passed the site's check. Requires Panel 2026.52.98 or later.

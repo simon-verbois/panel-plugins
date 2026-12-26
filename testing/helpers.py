@@ -7,8 +7,8 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+import httpx
 from panel.sdk import Plugin, PluginContext, PluginHttpClient
-from panel.sdk.plugin import BrowserResponse
 
 
 class MemoryCache:
@@ -34,21 +34,10 @@ async def _emit(event: str, data: dict[str, Any]) -> None:
     return None
 
 
-class MockChrome:
-    """Connect the test's mocked network to the Chrome service boundary."""
-
-    def __init__(self) -> None:
-        self.http = PluginHttpClient(max_retries=0)
-
-    async def request(self, method, url, *, headers, storage_state, verify_ssl, before_request, document, body=None):
-        response = await self.http.request(
-            method, url, headers={"Cookie": "", **headers}, content=body,
-            follow_redirects=document, raise_for_status=False,
-        )
-        return BrowserResponse(response, storage_state or {})
-
-    async def close(self):
-        await self.http.aclose()
+async def impersonator(method, url, *, headers, body, verify, user_agent):
+    """Stands for curl_cffi: the same request, through the test's mocked network."""
+    async with httpx.AsyncClient() as client:
+        return await client.request(method, url, headers=headers, content=body)
 
 
 def make_context(plugin_id: str, data_dir: Path | None = None) -> PluginContext:
@@ -58,10 +47,9 @@ def make_context(plugin_id: str, data_dir: Path | None = None) -> PluginContext:
         instance_name=plugin_id,
         logger=logging.getLogger(f"tests.plugins.{plugin_id}"),
         data_dir=data_dir or Path(tempfile.mkdtemp(prefix=f"panel-{plugin_id}-")),
-        http=PluginHttpClient(max_retries=0),
+        http=PluginHttpClient(max_retries=0, impersonator=impersonator),
         cache=MemoryCache(),
         emit=_emit,
-        web_browser=MockChrome(),
     )
 
 

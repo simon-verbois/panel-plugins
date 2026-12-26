@@ -24,7 +24,7 @@ The content sources of Panel. Only download content you are allowed to acquire.
 | `toonkotsu_source` | Toonkotsu public reader |
 | `webtoon_source` | WEBTOON public chapters |
 
-The web readers and MangaDex image downloads require a Panel version with Chrome support and a reachable Chrome instance. OPDS, Prowlarr and local import keep their existing transports.
+The web readers need Panel 2026.52.100 or later, and a FlareSolverr instance for the sites that check their visitors. OPDS, Prowlarr and local import keep their existing transports.
 
 ## Layout
 

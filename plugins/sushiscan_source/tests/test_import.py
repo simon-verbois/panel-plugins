@@ -58,7 +58,7 @@ async def test_sushiscan_imports_complete_public_volume_only(core, library_dir):
         assert imported.format == "cbz" and imported.page_count == 2
         assert [item.status for item in queue] == ["completed", "failed", "failed"]
     assert not private.called
-    assert first.calls.last.request.headers["Cookie"] == ""
+    assert "Cookie" not in first.calls.last.request.headers
     assert second.calls.last.request.headers["Referer"] == f"{base}/test-volume-1/"
     with ZipFile(library_dir / imported.path) as archive:
         assert len([name for name in archive.namelist() if name.endswith((".png", ".jpg"))]) == 2

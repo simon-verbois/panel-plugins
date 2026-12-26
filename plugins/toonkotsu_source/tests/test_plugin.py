@@ -11,7 +11,6 @@ import httpx
 import pytest
 from helpers import make_plugin
 from panel.sdk import BrowseKind, NotFoundError, PluginError, RemoteChapter
-from panel.sdk.plugin import BrowserResponse
 from panel_toonkotsu import ToonkotsuSource
 from PIL import Image
 
@@ -36,9 +35,9 @@ async def source(answers):
 
     async def request(method, url, **options):
         plugin.calls.append(url)
-        return BrowserResponse(httpx.Response(200, text=answers[urlsplit(url).path]), {})
+        return httpx.Response(200, text=answers[urlsplit(url).path], request=httpx.Request(method, url))
 
-    plugin.ctx.web_browser.request = request
+    plugin.ctx.http.impersonate = request
     return plugin
 
 
@@ -110,7 +109,7 @@ async def test_downloads_pages_and_stitches_strips(tmp_path):
 
     async def request(method, url, **options):
         if url.startswith("https://toonkotsu.com/read/"):
-            return BrowserResponse(httpx.Response(200, text=reader), {})
+            return httpx.Response(200, text=reader, request=httpx.Request(method, url))
         requested.append(url)
         assert options["headers"] == {"Referer": "https://toonkotsu.com/"}
         number = int(url.rsplit("/", 1)[1])
@@ -118,12 +117,13 @@ async def test_downloads_pages_and_stitches_strips(tmp_path):
             response = httpx.Response(302, headers={"Location": f"{target['host']}/p/{number}"})
         else:
             response = httpx.Response(200, content=pages[number])
-        return BrowserResponse(response, {})
+        response.request = httpx.Request(method, url)
+        return response
 
     async def no_progress(done, total):
         return None
 
-    plugin.ctx.web_browser.request = request
+    plugin.ctx.http.impersonate = request
     result = await plugin.download(WORK, RemoteChapter(remote_id=chapter, number="1"), tmp_path, no_progress)
     files = sorted(result.path.iterdir())
     assert [f.name for f in files] == ["00001.png", "00002.webp"] and files[0].read_bytes() == pages[0]

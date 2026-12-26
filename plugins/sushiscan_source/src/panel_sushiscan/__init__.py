@@ -228,7 +228,7 @@ class SushiScanSource(Plugin, SourceProvider):
     manifest = PluginManifest(
         id="sushiscan_source",
         name="SushiScan",
-        version="1.1.7",
+        version="1.1.8",
         description="French SushiScan catalogue, release tracking and public image downloads.",
         author="Panel",
         homepage=CATALOGUE,
