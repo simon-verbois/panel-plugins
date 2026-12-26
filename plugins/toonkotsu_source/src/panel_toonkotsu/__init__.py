@@ -1,7 +1,7 @@
 """Toonkotsu's public catalogue, chapter lists and image reader.
 
-The site checks its visitors with JavaScript and reloads once they pass, so its pages are opened in Panel's Chrome. Each page
-carries the data it draws (the React Server Components payload of Next.js), which is what the plugin reads.
+The site checks its visitors with JavaScript: Panel passes that check through FlareSolverr, then reads the following pages with
+the cookies it obtained. Each page carries the data it draws (the React Server Components payload of Next.js), which is what the plugin reads.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any, ClassVar
 from urllib.parse import urlencode, urlsplit
 
+from bs4 import BeautifulSoup
 from panel.sdk import (
     BookKind,
     BrowseKind,
@@ -41,7 +42,7 @@ from panel.sdk import (
 from panel.sdk.reader import allowed_url, get_public_response
 from panel.sdk.utils import base_language, clean_description, format_number, unique
 from panel.sdk.vocabulary import parse_status
-from panel.sdk.web import chrome_run, json_ld, next_flight
+from panel.sdk.web import WebSession, json_ld, next_flight
 from PIL import Image, UnidentifiedImageError
 
 SITE = "https://toonkotsu.com"
@@ -55,28 +56,6 @@ _SORTS = {BrowseKind.LATEST: "updated", BrowseKind.POPULAR: "follows", BrowseKin
 _TYPES = {"ja": MediaType.MANGA, "ko": MediaType.MANHWA, "zh": MediaType.MANHUA, "en": MediaType.COMIC}
 _SUFFIXES = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp", "GIF": ".gif", "AVIF": ".avif"}
 _MAX_PIXELS = 100_000_000
-
-# Next.js empties its queue once the page is drawn, but keeps it: its presence tells the real page from a visitor check.
-_PAGE = """async () => {
-  for (const end = Date.now() + 30000; Date.now() < end;) {
-    if (document.readyState === "complete" && self.__next_f) {
-      return {
-        html: document.documentElement.outerHTML,
-        // The longest of the blocks of this shape: the others are placeholders.
-        summary: [...document.querySelectorAll('[class*="max-w-[78ch]"]')].map((node) => node.innerText.trim())
-          .reduce((longest, text) => text.length > longest.length ? text : longest, ""),
-      };
-    }
-    await new Promise((done) => setTimeout(done, 100));
-  }
-  return null;
-}"""
-
-
-def _allowed(url: str) -> bool:
-    # The last host serves Cloudflare's visitor check.
-    return (urlsplit(url).hostname or "") in ("toonkotsu.com", "challenges.cloudflare.com")
-
 
 def _value(flight: str, marker: str) -> Any | None:
     """The JSON value starting at the brace that ends ``marker``."""
@@ -105,6 +84,12 @@ def _entry(item: dict[str, Any]) -> CatalogEntry | None:
         alt_titles=unique(title for title in (item.get("altTitle"), item.get("native")) if title),
         genres=unique(item.get("tagNames") or []), language="en",
     )
+
+
+def _summary(document: str) -> str:
+    # The longest of the blocks of this shape: the others are placeholders.
+    blocks = BeautifulSoup(document, "html.parser").select('[class*="max-w-[78ch]"]')
+    return max((block.get_text().strip() for block in blocks), key=len, default="")
 
 
 def _date(value: Any) -> datetime | None:
@@ -191,7 +176,7 @@ def _write_page(content: bytes, folder: Path, number: int) -> int:
 
 class ToonkotsuSource(Plugin, SourceProvider):
     manifest = PluginManifest(
-        id="toonkotsu_source", name="Toonkotsu", version="1.0.0", author="Panel", homepage=SITE, license="MIT",
+        id="toonkotsu_source", name="Toonkotsu", version="1.1.0", author="Panel", homepage=SITE, license="MIT",
         description="Toonkotsu catalogue, chapter tracking and imports from its public reader.",
         permissions=(Permission.NETWORK, Permission.FILESYSTEM_WRITE), tags=("catalogue", "en"),
     )
@@ -202,16 +187,16 @@ class ToonkotsuSource(Plugin, SourceProvider):
 
     async def setup(self) -> None:
         self.ctx.http.set_rate_limit(3)
-        # The cookies of the visit, so the site checks Chrome once rather than on every page.
-        self._session: dict[str, Any] = {}
+        # Keeps the cookies of the visit, so the site's check is passed once rather than on every page.
+        self.web = WebSession(self.ctx)
 
-    async def _page(self, path: str) -> tuple[str, str, str]:
-        """The document of a page, the data it carries and the summary it shows."""
-        result = await chrome_run(self.ctx, SITE + path, _PAGE, allowed=_allowed, max_seconds=90, session=self._session)
-        if not isinstance(result, dict):
-            self._session.clear()
+    async def _page(self, path: str) -> tuple[str, str]:
+        """The document of a page and the data it carries."""
+        document = await self.web.get(SITE + path)
+        flight = next_flight(document)
+        if not flight:
             raise PluginError("Toonkotsu did not display the expected page.")
-        return result["html"], next_flight(result["html"]), result.get("summary") or ""
+        return document, flight
 
     async def _catalogue(self, params: dict[str, Any], page: int, filters: dict[str, Any] | None) -> CatalogPage:
         page = max(1, page)
@@ -220,7 +205,7 @@ class ToonkotsuSource(Plugin, SourceProvider):
         # The site counts its pages from zero.
         if page > 1:
             params = {**params, "page": page - 1}
-        _, flight, _ = await self._page("/browse?" + urlencode(params))
+        _, flight = await self._page("/browse?" + urlencode(params))
         data = _value(flight, '"result":{')
         if not data or "items" not in data:
             raise PluginError("Toonkotsu did not display its catalogue.")
@@ -253,7 +238,7 @@ class ToonkotsuSource(Plugin, SourceProvider):
         key = f"work:v1:{remote_id}"
         if (cached := await self.ctx.cache.get(key)) is not None:
             return RemoteWork.model_validate(cached)
-        html, flight, summary = await self._page(f"/manga/{remote_id}")
+        html, flight = await self._page(f"/manga/{remote_id}")
         item = _value(flight, f'"manga":{{"id":"{remote_id}"')
         entry = _entry(item) if item else None
         if entry is None:
@@ -269,7 +254,7 @@ class ToonkotsuSource(Plugin, SourceProvider):
         work = RemoteWork(
             **entry.model_dump(exclude={"alt_titles", "summary"}),
             alt_titles=unique([*entry.alt_titles, *(ld.get("alternateName") or [])]),
-            summary=clean_description(summary or ld.get("description")) or None,
+            summary=clean_description(_summary(html) or ld.get("description")) or None,
             chapters=_chapters(table, remote_id) if table else [],
         )
         await self.ctx.cache.set(key, work.model_dump(mode="json"), ttl_seconds=CACHE_SECONDS)
@@ -285,7 +270,7 @@ class ToonkotsuSource(Plugin, SourceProvider):
         pattern = rf"{re.escape(work_id)}~[a-z0-9]+~[a-z0-9]+~[a-z0-9.-]+"
         if not _ID.fullmatch(work_id) or not re.fullmatch(pattern, chapter.remote_id):
             raise UnsupportedOperation("Invalid Toonkotsu chapter")
-        _, flight, _ = await self._page(f"/read/{chapter.remote_id}")
+        _, flight = await self._page(f"/read/{chapter.remote_id}")
         data = _value(flight, f'"chapter":{{"id":"{chapter.remote_id}"')
         if not data:
             raise NotFoundError("Toonkotsu chapter not found")

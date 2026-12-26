@@ -6,6 +6,10 @@ ISO week, release number within the week). A release without notes is refused.
 
 ## [Unreleased]
 
+## [2026.52.13] — 2026-12-26
+
+- Toonkotsu 1.1.0: no longer needs Google Chrome. Its pages are read directly once FlareSolverr has passed the site's check. Requires Panel 2026.52.98 or later.
+
 ## [2026.52.12] — 2026-12-26
 
 - New Toonkotsu plugin 1.0.0: English catalogue, chapter tracking and downloads from the public reader, with high-resolution pages stitched back together. Requires Panel 2026.52.93 or later.

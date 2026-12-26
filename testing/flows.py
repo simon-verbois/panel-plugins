@@ -14,7 +14,9 @@ from PIL import Image
 
 
 @pytest.fixture
-async def core(request, tmp_path: Path):
+async def core(request, tmp_path: Path, monkeypatch):
+    # curl would reach the network: every page goes through the mocked Chrome instead.
+    monkeypatch.setattr("panel.core.plugins.impersonate_chrome", None, raising=False)
     settings = Settings(
         data_dir=tmp_path / "data",
         run_background=False,

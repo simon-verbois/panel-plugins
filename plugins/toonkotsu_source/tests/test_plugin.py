@@ -1,4 +1,4 @@
-"""What the plugin makes of the pages Toonkotsu serves (no browser: its answers are given)."""
+"""What the plugin makes of the pages Toonkotsu serves (no network: its answers are given)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import pytest
 from helpers import make_plugin
 from panel.sdk import BrowseKind, NotFoundError, PluginError, RemoteChapter
 from panel.sdk.plugin import BrowserResponse
-from panel_toonkotsu import ToonkotsuSource, _allowed
+from panel_toonkotsu import ToonkotsuSource
 from PIL import Image
 
 WORK = "wmade123"
@@ -27,18 +27,18 @@ def document(*rows, ld=None):
     html = f"<script>self.__next_f.push([1,{json.dumps(payload)}])</script>"
     if ld:
         html += f'<script type="application/ld+json">{json.dumps(ld)}</script>'
-    return {"html": html, "summary": ""}
+    return html
 
 
 async def source(answers):
     plugin = await make_plugin(ToonkotsuSource)
     plugin.calls = []
 
-    async def run(url, script, arg, **options):
+    async def request(method, url, **options):
         plugin.calls.append(url)
-        return answers[urlsplit(url).path]
+        return BrowserResponse(httpx.Response(200, text=answers[urlsplit(url).path]), {})
 
-    plugin.ctx.web_browser.run = run
+    plugin.ctx.web_browser.request = request
     return plugin
 
 
@@ -109,6 +109,8 @@ async def test_downloads_pages_and_stitches_strips(tmp_path):
     target = {"host": CDN}
 
     async def request(method, url, **options):
+        if url.startswith("https://toonkotsu.com/read/"):
+            return BrowserResponse(httpx.Response(200, text=reader), {})
         requested.append(url)
         assert options["headers"] == {"Referer": "https://toonkotsu.com/"}
         number = int(url.rsplit("/", 1)[1])
@@ -139,11 +141,9 @@ async def test_downloads_pages_and_stitches_strips(tmp_path):
             await plugin.download(WORK, RemoteChapter(remote_id=other), tmp_path, no_progress)
 
 
-async def test_links_and_reachable_addresses():
+async def test_links():
     plugin = await source({})
     assert await plugin.resolve_url(f"https://toonkotsu.com/manga/{WORK}") == WORK
     assert await plugin.resolve_url(f"https://toonkotsu.com/read/{WORK}~x~k0~ch1") == WORK
     assert await plugin.resolve_url("https://toonkotsu.com/browse") is None
     assert await plugin.resolve_url(f"https://evil.test/manga/{WORK}") is None
-    assert _allowed("https://toonkotsu.com/browse") and _allowed("https://challenges.cloudflare.com/x")
-    assert not _allowed("https://llvpn.com/tag.min.js")
