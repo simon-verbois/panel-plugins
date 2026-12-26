@@ -7,6 +7,10 @@ est refusée.
 
 ## [Non publié]
 
+## [2026.52.7] — 2026-12-26
+
+- MangaDex 1.0.3 : les pages sont de nouveau lues avec le client HTTP, comme le reste de son API. Avec Chrome, une partie des chapitres échouait en 404. Demande Panel 2026.52.87 ou plus récent.
+
 ## [2026.52.6] — 2026-12-26
 
 - Les sources web et les images de MangaDex passent par Chrome. Ces versions doivent être installées avec un Panel qui fournit le nouveau transport navigateur.

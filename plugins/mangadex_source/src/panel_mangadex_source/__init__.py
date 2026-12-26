@@ -154,7 +154,7 @@ class MangaDexSource(Plugin, SourceProvider):
     manifest = PluginManifest(
         id="mangadex_source",
         name="MangaDex",
-        version="1.0.2",
+        version="1.0.3",
         description="Chapters published on MangaDex: listing, tracking and downloads through its public API.",
         author="Panel",
         homepage="https://mangadex.org",
@@ -318,7 +318,7 @@ class MangaDexSource(Plugin, SourceProvider):
             raise UnsupportedOperation("MangaDex did not return the pages of this chapter")
         folder = "data-saver" if self.config.data_saver else "data"
         urls = [f"{base}/{folder}/{files['hash']}/{name}" for name in names]
-        return await download_images(self.ctx, urls, IMAGE_DOMAINS, dest_dir, progress)
+        return await download_images(self.ctx, urls, IMAGE_DOMAINS, dest_dir, progress, api=True)
 
     async def test(self) -> TestResult:
         try:
