@@ -21,6 +21,7 @@ The content sources of Panel. Only download content you are allowed to acquire.
 | `opds_source` | OPDS 1.2 and 2.0 catalogues |
 | `prowlarr_source` | Prowlarr torrent indexers, downloading with qBittorrent, Transmission, Deluge 2 or rTorrent |
 | `sushiscan_source` | SushiScan public reader |
+| `toonkotsu_source` | Toonkotsu public reader |
 | `webtoon_source` | WEBTOON public chapters |
 
 The web readers and MangaDex image downloads require a Panel version with Chrome support and a reachable Chrome instance. OPDS, Prowlarr and local import keep their existing transports.
