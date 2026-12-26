@@ -16,6 +16,7 @@ The content sources of Panel. Only download content you are allowed to acquire.
 | `localimport_source` | Local import folder |
 | `mangadex_source` | MangaDex chapters |
 | `mangadraft_source` | MangaDraft public chapters |
+| `mangafire_source` | MangaFire public reader |
 | `ono_source` | ONO public chapters |
 | `opds_source` | OPDS 1.2 and 2.0 catalogues |
 | `prowlarr_source` | Prowlarr torrent indexers, downloading with qBittorrent, Transmission, Deluge 2 or rTorrent |

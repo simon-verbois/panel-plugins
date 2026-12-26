@@ -7,6 +7,10 @@ est refusée.
 
 ## [Non publié]
 
+## [2026.52.9] — 2026-12-26
+
+- Nouveau plugin MangaFire 1.0.0 : catalogue, chapitres en six langues (français et anglais par défaut) et téléchargement depuis le lecteur public. Demande une version de Panel qui sait lire les pages dessinées en JavaScript (2026.52.88 ou plus récente).
+
 ## [2026.52.8] — 2026-12-26
 
 - Atsumaru 1.1.0 : la liste « Authorized Works » disparaît, toutes les séries du catalogue peuvent être téléchargées. La source est aussi proposée pour toutes les séries de la bibliothèque qu’elle connaît.
