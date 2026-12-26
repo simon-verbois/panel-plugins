@@ -31,7 +31,6 @@ from panel.sdk import (
     Plugin,
     PluginManifest,
     ProgressCallback,
-    PublicationStatus,
     RemoteChapter,
     RemoteWork,
     SourceProvider,
@@ -41,6 +40,7 @@ from panel.sdk import (
 from panel.sdk.plugin import PluginConfig
 from panel.sdk.reader import allowed_url, download_images, public_request
 from panel.sdk.utils import clean_description
+from panel.sdk.vocabulary import parse_status
 from panel.sdk.web import WebSession, find
 from pydantic import Field
 
@@ -61,19 +61,6 @@ _PROJECT_URL = re.compile(r"mangadraft\.com/(?:manga|bd|comics|webtoon|nolovel|m
 
 class Config(PluginConfig):
     include_mature: bool = Field(False, description="Include projects reserved to adults")
-
-
-def _status(label: str | None) -> PublicationStatus | None:
-    text = (label or "").lower()
-    if "termin" in text or "fini" in text:
-        return PublicationStatus.ENDED
-    if "pause" in text:
-        return PublicationStatus.HIATUS
-    if "abandon" in text:
-        return PublicationStatus.ABANDONED
-    if "cours" in text:
-        return PublicationStatus.ONGOING
-    return None
 
 
 def _date(value: str | None) -> datetime | None:
@@ -172,7 +159,7 @@ class MangaDraftSource(Plugin, SourceProvider):
     manifest = PluginManifest(
         id="mangadraft_source",
         name="MangaDraft",
-        version="1.0.2",
+        version="1.0.3",
         description="MangaDraft catalogue, release tracking and public image chapters.",
         author="Panel",
         homepage="https://www.mangadraft.com/",
@@ -233,7 +220,7 @@ class MangaDraftSource(Plugin, SourceProvider):
             language=language or "fr",
             summary=clean_description(project.get("description")) or None,
             genres=[g.get("name") for g in project.get("genres") or [] if g.get("name")],
-            status=_status(project.get("project_status")),
+            status=parse_status(project.get("project_status")),
             chapters=await self.list_chapters(remote_id, language=language or "fr", url=project.get("url")),
         )
 

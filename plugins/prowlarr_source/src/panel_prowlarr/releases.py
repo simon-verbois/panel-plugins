@@ -13,6 +13,7 @@ from typing import Any
 
 from panel.sdk import FileFormat
 from panel.sdk.utils import normalize_title
+from panel.sdk.vocabulary import CHAPTER_WORDS, VOLUME_WORDS, pattern
 
 #: Preferred first when a release offers several formats.
 FORMATS = (FileFormat.CBZ, FileFormat.CBR, FileFormat.CB7, FileFormat.EPUB, FileFormat.PDF)
@@ -23,14 +24,16 @@ SIZE_STEP = 200 * 1024 * 1024
 #: What Prowlarr gives an indexer nobody ranked.
 DEFAULT_INDEXER_PRIORITY = 25
 
-_PREFIX = r"(?:tomes?|volumes?|vols?|t|v)"
+#: This parser only knows how French and English releases are written: ranges, tags, editions.
+_LANGS = ("en", "fr")
+_PREFIX = rf"(?:{pattern(VOLUME_WORDS, *_LANGS, plural=True)}|t|v)"
 _NUMBER = r"[\s\[(]*(?:n?[#°])?\s*(\d{1,3})(?!\d)"
 VOLUMES_RE = re.compile(
     rf"(?<![^\W_]){_PREFIX}{_NUMBER}"
     rf"(?:\s*(?:-|–|à|a|to|au|&|et)\s*{_PREFIX}?{_NUMBER}|\s+{_PREFIX}{_NUMBER})?",  # noqa: RUF001 (en dash in names)
     re.IGNORECASE,
 )
-_CHAPTER_WORD = r"ch(?:ap(?:itres?|ters?|s)?)?"
+_CHAPTER_WORD = pattern(CHAPTER_WORDS, *_LANGS, plural=True)
 #: "Chapitres 1111 à 1137", "C0251": a lone C needs the three or four digits teams write.
 CHAPTERS_RE = re.compile(
     rf"(?<![^\W_])(?:{_CHAPTER_WORD}|c(?=\d{{3,4}}(?!\d)))\s*(?:n?[#°])?\s*(\d{{1,4}})(?!\d)"
@@ -227,7 +230,7 @@ def file_volumes(name: str) -> tuple[int, int] | None:
     if parsed := parse_volumes(text):
         return parsed[0], parsed[1]
     bare = re.sub(rf"\b{_YEAR}\b", " ", _GROUP_RE.sub(" ", text))
-    if re.search(r"\bch(?:ap(?:itre|ter)?)?\s*\d", bare, re.IGNORECASE):
+    if re.search(rf"\b{_CHAPTER_WORD}\s*\d", bare, re.IGNORECASE):
         return None
     numbers = re.findall(r"(?<!\d)\d{1,3}(?![^\W_])", bare)
     return (int(numbers[-1]), int(numbers[-1])) if numbers else None

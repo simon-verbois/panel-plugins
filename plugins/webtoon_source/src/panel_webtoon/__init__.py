@@ -39,6 +39,7 @@ from panel.sdk import (
 )
 from panel.sdk.plugin import PluginConfig
 from panel.sdk.reader import allowed_url, download_images, public_request
+from panel.sdk.vocabulary import CHAPTER_WORDS, EPISODE_WORDS, parse_status, pattern
 from panel.sdk.web import WebSession, find, find_all, html_text, meta
 from pydantic import Field
 
@@ -46,7 +47,7 @@ SITE = "https://www.webtoons.com"
 MOBILE_API = "https://m.webtoons.com/api/v1"
 LANGUAGES = {"en": "en", "fr": "fr", "es": "es", "de": "de", "id": "id", "th": "th", "zh-hant": "zh-hant"}
 _LIST_PATH = re.compile(r"(?:https?://(?:www|m)\.webtoons\.com/)?/?([a-z-]+/[a-z0-9-]+/[^/?#]+/list\?title_no=\d+)", re.I)
-_EPISODE_NUMBER = re.compile(r"(?:ep(?:isode)?|épisode|chapitre|chapter|#)\.?\s*(\d+(?:\.\d+)?)", re.I)
+_EPISODE_NUMBER = re.compile(rf"(?<![^\W_])(?:{pattern(EPISODE_WORDS)}|{pattern(CHAPTER_WORDS)}|#)\.?\s*(\d+(?:\.\d+)?)", re.I)
 
 
 class Config(PluginConfig):
@@ -109,10 +110,9 @@ def parse_series(page: str, remote_id: str) -> RemoteWork:
     author_block = re.sub(r"<button.*?</button>", "", author_block, flags=re.S)
     authors = [a.strip(" .…") for a in re.split(r"[,/\n]", html_text(author_block))]
     authors = list(dict.fromkeys(a for a in authors if a and a.lower() not in ("author info", "infos auteur")))
-    day_info = html_text(find(r'<p class="day_info">(.*?)</p>', page)).lower()
-    status = PublicationStatus.ENDED if any(w in day_info for w in ("completed", "terminé", "finalizado", "abgeschlossen", "tamat")) else PublicationStatus.ONGOING
-    if "hiatus" in day_info or "pause" in day_info:
-        status = PublicationStatus.HIATUS
+    day_info = find(r'<p class="day_info">(.*?)</p>', page) or ""
+    # A running series shows its release day instead of a status; Indonesian pages only mark finished ones with an icon.
+    status = parse_status(html_text(day_info)) or (PublicationStatus.ENDED if "ico_completed" in day_info else PublicationStatus.ONGOING)
     return RemoteWork(
         remote_id=remote_id,
         title=title,
@@ -175,7 +175,7 @@ class WebtoonSource(Plugin, SourceProvider):
     manifest = PluginManifest(
         id="webtoon_source",
         name="WEBTOON",
-        version="1.0.2",
+        version="1.0.3",
         description="WEBTOON catalogue, episode tracking and imports from the public web reader.",
         author="Panel",
         homepage="https://www.webtoons.com/",

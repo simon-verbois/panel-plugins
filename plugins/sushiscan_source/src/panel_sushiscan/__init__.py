@@ -24,7 +24,6 @@ from panel.sdk import (
     PluginError,
     PluginManifest,
     ProgressCallback,
-    PublicationStatus,
     RemoteChapter,
     RemoteWork,
     SourceProvider,
@@ -35,6 +34,7 @@ from panel.sdk.plugin import PluginConfig
 from panel.sdk.reader import allowed_url, download_images, get_public_response
 from panel.sdk.types import COMIC_LIKE
 from panel.sdk.utils import format_number, normalize_title, unique
+from panel.sdk.vocabulary import CHAPTER_WORDS, VOLUME_WORDS, parse_status, pattern
 from panel.sdk.web import ChallengeError, WebSession, is_challenge
 
 SITE = "https://sushiscan.net"
@@ -43,7 +43,7 @@ _SLUG = re.compile(r"[\w-]{1,250}")
 _CARDS = ".listupd .bsx, .listo .bsx, .utao .imgu"
 _READER = re.compile(r"\bts_reader\.run\(\s*")
 _IMAGE_DOMAINS = ("sushiscan.net",)
-_RELEASE = re.compile(r"^(volume|vol\.?|tome|chapitre|chapter|ch\.?)\s*(\d+(?:[.,]\d+)?)(?!\d)", re.I)
+_RELEASE = re.compile(rf"^(?:({pattern(VOLUME_WORDS)})|{pattern(CHAPTER_WORDS)})\.?\s*(\d+(?:[.,]\d+)?)(?!\d)", re.I)
 _ORDERS = {BrowseKind.LATEST: "update", BrowseKind.POPULAR: "popular", BrowseKind.NEW: "latest"}
 _TYPES = {
     "manga": MediaType.MANGA,
@@ -55,12 +55,6 @@ _TYPES = {
     "anime comics": MediaType.COMIC,
     "bd": MediaType.BD,
     "novel": MediaType.NOVEL,
-}
-_STATUSES = {
-    "en cours": PublicationStatus.ONGOING,
-    "termine": PublicationStatus.ENDED,
-    "en pause": PublicationStatus.HIATUS,
-    "abandonne": PublicationStatus.ABANDONED,
 }
 _MONTHS = "janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre".split()
 
@@ -151,7 +145,7 @@ def _chapters(document: BeautifulSoup, work_url: str, *, image_releases: bool) -
         title = _text(row.select_one(".chapternum, .eph-num, .lch a")) or _text(anchor)
         match = _RELEASE.match(title)
         if match:
-            kind = BookKind.VOLUME if match[1].lower().startswith(("vol", "tome")) else BookKind.CHAPTER
+            kind = BookKind.VOLUME if match[1] else BookKind.CHAPTER
             number = format_number(match[2].replace(",", "."))
         else:
             label = normalize_title(title)
@@ -234,7 +228,7 @@ class SushiScanSource(Plugin, SourceProvider):
     manifest = PluginManifest(
         id="sushiscan_source",
         name="SushiScan",
-        version="1.1.6",
+        version="1.1.7",
         description="French SushiScan catalogue, release tracking and public image downloads.",
         author="Panel",
         homepage=CATALOGUE,
@@ -319,7 +313,7 @@ class SushiScanSource(Plugin, SourceProvider):
             url=work_url,
             cover_url=_cover(document, ".infomanga div[itemprop=image] img, .thumb img"),
             media_type=media_type,
-            status=_STATUSES.get(normalize_title(info.get("statut", ""))),
+            status=parse_status(info.get("statut")),
             language="fr",
             authors=unique([info.get("auteur")]),
             alt_titles=unique(

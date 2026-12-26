@@ -99,7 +99,7 @@ def test_usenet_is_ignored_and_the_api_key_never_shown():
 
 @pytest.mark.parametrize(("name", "expected"), [
     ("Kingdom 12.cbz", (12, 12)), ("Kingdom - T012 (2019) [Digital-1920].cbz", (12, 12)), ("Kingdom 2006.cbz", None),
-    ("Kingdom T01-T03.cbz", (1, 3)), ("Kingdom03.cbz", (3, 3)), ("Kingdom Chapitre 12.cbz", None),
+    ("Kingdom T01-T03.cbz", (1, 3)), ("Kingdom03.cbz", (3, 3)), ("Kingdom Chapitre 12.cbz", None), ("Kingdom Chapitres 1 à 2.cbz", None),
 ])
 def test_file_volumes(name, expected):
     assert file_volumes(name) == expected

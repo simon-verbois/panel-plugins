@@ -136,7 +136,7 @@ class ProwlarrSource(Plugin, SourceProvider):
     manifest = PluginManifest(
         id="prowlarr_source",
         name="Prowlarr",
-        version="1.1.1",
+        version="1.1.2",
         description="Finds volumes and chapters on your Prowlarr torrent indexers and downloads them with qBittorrent, Transmission, Deluge or rTorrent, whose download folder must be mounted at the same path in Panel.",
         author="Panel",
         homepage="https://prowlarr.com",

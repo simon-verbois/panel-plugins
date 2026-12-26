@@ -41,6 +41,22 @@ def test_webtoon_parsers():
     assert work.status == PublicationStatus.ONGOING and work.summary
 
 
+@pytest.mark.parametrize(
+    ("label", "status"),
+    [
+        ("TERMINÉ", PublicationStatus.ENDED),
+        ("ABGESCHLOSSEN", PublicationStatus.ENDED),
+        ("FINALIZADAS", PublicationStatus.ENDED),
+        ('<span class="txt_ico_completed"></span>Baca Tiap Hari', PublicationStatus.ENDED),
+        ("HIATUS", PublicationStatus.HIATUS),
+        ("TOUS LES LUNDIS", PublicationStatus.ONGOING),
+    ],
+)
+def test_series_status(label, status):
+    page = f'<h1 class="subj">Title</h1><p class="day_info">{label}</p>'
+    assert parse_webtoon(page, "fr/fantasy/title/list?title_no=1").status == status
+
+
 @respx.mock
 async def test_webtoon_plugin():
     plugin = await make_plugin(WebtoonSource, language="fr")

@@ -26,7 +26,7 @@
         "nl": "Engelstalige stripcatalogus, volgen en importeren van hoofdstukken en delen."
       },
       "homepage": "https://github.com/simon-verbois/panel-plugins/tree/main/plugins/atsumaru_source",
-      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.10.tar.gz#subdirectory=plugins/atsumaru_source"
+      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.11.tar.gz#subdirectory=plugins/atsumaru_source"
     },
     {
       "id": "localimport_source",
@@ -50,7 +50,7 @@
         "nl": "Importeert archieven uit een lokale map met één submap per reeks, door bestanden te kopiëren of te verplaatsen."
       },
       "homepage": "https://github.com/simon-verbois/panel-plugins/tree/main/plugins/localimport_source",
-      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.10.tar.gz#subdirectory=plugins/localimport_source"
+      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.11.tar.gz#subdirectory=plugins/localimport_source"
     },
     {
       "id": "mangadex_source",
@@ -74,13 +74,13 @@
         "nl": "Toont, volgt en downloadt hoofdstukken die op MangaDex zijn gepubliceerd via de openbare API."
       },
       "homepage": "https://github.com/simon-verbois/panel-plugins/tree/main/plugins/mangadex_source",
-      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.10.tar.gz#subdirectory=plugins/mangadex_source"
+      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.11.tar.gz#subdirectory=plugins/mangadex_source"
     },
     {
       "id": "mangadraft_source",
       "name": "MangaDraft",
       "description": "MangaDraft catalogue, release tracking and public image chapters.",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "Panel",
       "capabilities": [
         "source"
@@ -98,7 +98,7 @@
         "nl": "Doorzoekt de MangaDraft-catalogus, volgt nieuwe uitgaven en importeert hoofdstukken uit de openbare lezer."
       },
       "homepage": "https://github.com/simon-verbois/panel-plugins/tree/main/plugins/mangadraft_source",
-      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.10.tar.gz#subdirectory=plugins/mangadraft_source"
+      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.11.tar.gz#subdirectory=plugins/mangadraft_source"
     },
     {
       "id": "mangafire_source",
@@ -122,7 +122,7 @@
         "nl": "MangaFire-catalogus, volgen van hoofdstukken in meerdere talen en importeren uit de openbare lezer."
       },
       "homepage": "https://github.com/simon-verbois/panel-plugins/tree/main/plugins/mangafire_source",
-      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.10.tar.gz#subdirectory=plugins/mangafire_source"
+      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.11.tar.gz#subdirectory=plugins/mangafire_source"
     },
     {
       "id": "ono_source",
@@ -146,7 +146,7 @@
         "nl": "Franstalige webtoon- en mangacatalogus van ONO met ranglijsten, reeksinformatie en afleveringsoverzichten. Vereist Google Chrome."
       },
       "homepage": "https://github.com/simon-verbois/panel-plugins/tree/main/plugins/ono_source",
-      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.10.tar.gz#subdirectory=plugins/ono_source"
+      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.11.tar.gz#subdirectory=plugins/ono_source"
     },
     {
       "id": "opds_source",
@@ -170,13 +170,13 @@
         "nl": "Bladert door OPDS 1.2- en 2.0-catalogi, zoekt titels en downloadt boeken. Werkt onder meer met Komga, Kavita, Calibre-Web en COPS."
       },
       "homepage": "https://github.com/simon-verbois/panel-plugins/tree/main/plugins/opds_source",
-      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.10.tar.gz#subdirectory=plugins/opds_source"
+      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.11.tar.gz#subdirectory=plugins/opds_source"
     },
     {
       "id": "prowlarr_source",
       "name": "Prowlarr",
       "description": "Finds volumes and chapters on your Prowlarr torrent indexers and downloads them with qBittorrent, Transmission, Deluge or rTorrent, whose download folder must be mounted at the same path in Panel.",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "author": "Panel",
       "capabilities": [
         "source"
@@ -194,13 +194,13 @@
         "nl": "Zoekt delen en hoofdstukken via Prowlarr en downloadt ze met qBittorrent, Transmission, Deluge of rTorrent. Koppel de downloadmap in Panel op hetzelfde pad."
       },
       "homepage": "https://github.com/simon-verbois/panel-plugins/tree/main/plugins/prowlarr_source",
-      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.10.tar.gz#subdirectory=plugins/prowlarr_source"
+      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.11.tar.gz#subdirectory=plugins/prowlarr_source"
     },
     {
       "id": "sushiscan_source",
       "name": "SushiScan",
       "description": "French SushiScan catalogue, release tracking and public image downloads.",
-      "version": "1.1.6",
+      "version": "1.1.7",
       "author": "Panel",
       "capabilities": [
         "source"
@@ -218,13 +218,13 @@
         "nl": "Doorzoekt de Franstalige SushiScan-catalogus, volgt nieuwe uitgaven en importeert afbeeldingen uit de openbare lezer."
       },
       "homepage": "https://github.com/simon-verbois/panel-plugins/tree/main/plugins/sushiscan_source",
-      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.10.tar.gz#subdirectory=plugins/sushiscan_source"
+      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.11.tar.gz#subdirectory=plugins/sushiscan_source"
     },
     {
       "id": "webtoon_source",
       "name": "WEBTOON",
       "description": "WEBTOON catalogue, episode tracking and imports from the public web reader.",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "Panel",
       "capabilities": [
         "source"
@@ -242,7 +242,7 @@
         "nl": "Doorzoekt de WEBTOON-catalogus, volgt afleveringen en importeert ze uit de openbare weblezer."
       },
       "homepage": "https://github.com/simon-verbois/panel-plugins/tree/main/plugins/webtoon_source",
-      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.10.tar.gz#subdirectory=plugins/webtoon_source"
+      "install": "https://github.com/simon-verbois/panel-plugins/archive/refs/tags/2026.52.11.tar.gz#subdirectory=plugins/webtoon_source"
     }
   ]
 }

@@ -6,6 +6,12 @@ ISO week, release number within the week). A release without notes is refused.
 
 ## [Unreleased]
 
+## [2026.52.11] — 2026-12-26
+
+- WEBTOON 1.0.3, SushiScan 1.1.7, MangaDraft 1.0.3 and Prowlarr 1.1.2 use the vocabulary shared by Panel (`panel.sdk.vocabulary`) to recognise volumes, chapters and statuses. Requires Panel 2026.52.92 or later.
+- WEBTOON: finished series are recognised in Spanish and Indonesian too.
+- Prowlarr: a file named "Chapitres 1 à 2" inside a pack is no longer taken for a volume.
+
 ## [2026.52.10] — 2026-12-26
 
 - Changelog, scripts and CI are now entirely in English. No plugin changes.
