@@ -6,6 +6,12 @@ ISO week, release number within the week). A release without notes is refused.
 
 ## [Unreleased]
 
+## [2026.52.18] — 2026-12-27
+
+### Documentation
+
+- `docs/WRITING_PLUGINS.md`: how to write a plugin, and what each category must implement.
+
 ## [2026.52.17] — 2026-12-27
 
 ### Fixed

@@ -70,8 +70,8 @@ build-backend = "hatchling.build"
 packages = ["src/panel_<id>"]
 ```
 
-The class is written against `panel.sdk` only, and sends HTTP requests through `self.ctx.http`. See the
-[SDK guide](https://github.com/simon-verbois/panel/blob/main/docs/PLUGINS.md).
+The class is written against `panel.sdk` only, and sends HTTP requests through `self.ctx.http`. What to do and what
+each category must implement: [Writing a Panel plugin](docs/WRITING_PLUGINS.md).
 
 Add a `descriptions.toml` file in the plugin's folder to translate its Marketplace description.
 Panel uses the current interface language and falls back to the index's default description.
