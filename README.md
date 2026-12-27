@@ -15,6 +15,7 @@ The content sources of Panel. Only download content you are allowed to acquire.
 | `atsumaru_source` | Atsumaru |
 | `localimport_source` | Local import folder |
 | `mangadex_source` | MangaDex chapters |
+| `mangadot_source` | MangaDot public chapters and standalone volumes |
 | `mangadraft_source` | MangaDraft public chapters |
 | `mangafire_source` | MangaFire public reader |
 | `ono_source` | ONO public chapters |

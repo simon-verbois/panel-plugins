@@ -49,6 +49,7 @@ async def test_localimport_catalog(inbox, tmp_path):
 
 async def test_localimport_copy_and_move(inbox, tmp_path):
     copy = make_plugin(LocalImportSource, tmp_path, path=str(inbox))
+    assert copy.consumes_downloads is False
     chapters = await copy.list_chapters("Frieren")
     progress = Progress()
     result = await copy.download("Frieren", chapters[1], tmp_path / "dest", progress)
@@ -57,5 +58,6 @@ async def test_localimport_copy_and_move(inbox, tmp_path):
     assert (inbox / "Frieren" / "Frieren v02.cbz").exists()
 
     move = make_plugin(LocalImportSource, tmp_path, path=str(inbox), mode="move")
+    assert move.consumes_downloads is True
     result = await move.download("Frieren", chapters[0], tmp_path / "dest", Progress())
     assert result.path.exists() and not (inbox / "Frieren" / "Frieren v01.cbz").exists()

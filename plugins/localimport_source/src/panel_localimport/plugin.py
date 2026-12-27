@@ -50,7 +50,7 @@ class LocalImportSource(Plugin, SourceProvider):
     manifest = PluginManifest(
         id="localimport_source",
         name="Local import folder",
-        version="1.0.3",
+        version="1.0.4",
         description="Imports archives dropped in a local folder (one sub-folder per series), by copying or moving them.",
         author="Panel",
         license="MIT",

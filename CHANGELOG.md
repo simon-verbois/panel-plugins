@@ -6,6 +6,16 @@ ISO week, release number within the week). A release without notes is refused.
 
 ## [Unreleased]
 
+## [2026.52.16] — 2026-12-27
+
+### Added
+
+- MangaDot 1.0.0: browse and search for series, track chapters and standalone volumes, and download from the public reader. Includes a default series for the manual source test.
+
+### Tests
+
+- Local import 1.0.4: cover the source test safety flag in both copy and move modes.
+
 ## [2026.52.15] — 2026-12-27
 
 ### Added
