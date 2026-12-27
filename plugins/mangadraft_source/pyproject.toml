@@ -1,6 +1,6 @@
 [project]
 name = "panel-mangadraft"
-version = "1.0.4"
+version = "1.0.5"
 description = 'MangaDraft catalogue, release tracking and public image chapters.'
 authors = [{ name = "Panel" }]
 dependencies = []

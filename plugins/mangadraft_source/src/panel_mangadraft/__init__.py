@@ -104,6 +104,13 @@ def _is_public(category: dict[str, Any]) -> bool:
     )
 
 
+def _page_url(page: dict[str, Any]) -> str:
+    """The reader lists bare image addresses, which only answer with the size to serve."""
+    url = str(page.get("url") or "")
+    parsed = urlparse(url)
+    return f"{url}?size=full" if parsed.path.startswith("/image/page/") and not parsed.query else url
+
+
 def build_chapters(categories: list[dict[str, Any]], language: str | None, project_url: str | None) -> list[RemoteChapter]:
     """Flatten the table of contents into numbered chapters (volumes when there are no chapters)."""
     published = [c for c in categories if c.get("published", 1) and not c.get("is_private")]
@@ -160,7 +167,7 @@ class MangaDraftSource(Plugin, SourceProvider):
     manifest = PluginManifest(
         id="mangadraft_source",
         name="MangaDraft",
-        version="1.0.4",
+        version="1.0.5",
         description="MangaDraft catalogue, release tracking and public image chapters.",
         author="Panel",
         homepage="https://www.mangadraft.com/",
@@ -231,6 +238,29 @@ class MangaDraftSource(Plugin, SourceProvider):
         categories = data.get("data") if isinstance(data, dict) else data
         return build_chapters(categories or [], language, url)
 
+    async def _first_page(self, project_url: str, chapter_id: str) -> str:
+        """A page to ask the reader's page list with. Works without chapters only link to their pages."""
+        response = await public_request(self.ctx, project_url)
+        links = [urljoin(project_url, href) for href in re.findall(r'<a\b[^>]*\bhref=["\']([^"\']+)["\']', response.text, flags=re.I)]
+        links = [link for link in links if allowed_url(link, ("mangadraft.com",)) and "/reader/" in urlparse(link).path]
+        reader = next((link for link in links if re.search(rf"/c\.{chapter_id}/?$", urlparse(link).path)), None)
+        if not reader:
+            numbered = [(int(found.group(1)), link) for link in links if (found := re.search(r"/(\d+)/?$", urlparse(link).path))]
+            if numbered:
+                return str(min(numbered)[0])
+        if response.status_code != 200 or not reader:
+            raise UnsupportedOperation("MangaDraft did not expose a public reader link for the chapter")
+        response = await public_request(self.ctx, reader)
+        # The reader either redirects to the first page, or opens on it (novels).
+        if response.is_redirect:
+            location = urljoin(reader, response.headers.get("location", ""))
+            first_page = urlparse(location).path.rstrip("/").rsplit("/", 1)[-1] if allowed_url(location, ("mangadraft.com",)) else ""
+        else:
+            first_page = find(r'window\.firstPage = \{"id":(\d+)', response.text) or ""
+        if not first_page.isdecimal():
+            raise UnsupportedOperation("MangaDraft did not return the chapter's first page")
+        return first_page
+
     async def download(self, work_id: str, chapter: RemoteChapter, dest_dir: Path, progress: ProgressCallback) -> DownloadResult:
         if not work_id.isdecimal() or not chapter.remote_id.isdecimal():
             raise UnsupportedOperation("Invalid MangaDraft project or chapter")
@@ -238,19 +268,7 @@ class MangaDraftSource(Plugin, SourceProvider):
         current = next((item for item in project.chapters if item.remote_id == chapter.remote_id), None)
         if not current or not current.downloadable or not project.url or not allowed_url(project.url, ("mangadraft.com",)):
             raise UnsupportedOperation("The MangaDraft chapter is unavailable in the public reader")
-        response = await public_request(self.ctx, project.url)
-        hrefs = re.findall(r'<a\b[^>]*\bhref=["\']([^"\']+)["\']', response.text, flags=re.I)
-        reader = next((
-            urljoin(project.url, href) for href in hrefs
-            if re.search(rf"(?:^|/)c\.{current.remote_id}/?$", urlparse(href).path)
-        ), None)
-        if response.status_code != 200 or not reader or not allowed_url(reader, ("mangadraft.com",)):
-            raise UnsupportedOperation("MangaDraft did not expose a public reader link for the chapter")
-        response = await public_request(self.ctx, reader)
-        location = urljoin(reader, response.headers.get("location", ""))
-        first_page = urlparse(location).path.rstrip("/").rsplit("/", 1)[-1]
-        if not response.is_redirect or not allowed_url(location, ("mangadraft.com",)) or not first_page.isdecimal():
-            raise UnsupportedOperation("MangaDraft did not return the chapter's first page")
+        first_page = await self._first_page(project.url, current.remote_id)
         response = await public_request(
             self.ctx, f"{SITE}/api/reader/listPages", params={"first_page": first_page, "grouped_by_category": "true"},
             headers={"Accept": "application/json"}, raise_for_status=False,
@@ -258,11 +276,8 @@ class MangaDraftSource(Plugin, SourceProvider):
         if response.status_code != 200 or "json" not in response.headers.get("content-type", ""):
             raise UnsupportedOperation("The MangaDraft reader refused access")
         data = response.json()
-        groups = data.values() if isinstance(data, dict) else ()
-        pages = next((
-            group for group in groups
-            if isinstance(group, list) and all(isinstance(page, dict) for page in group)
-            and any(str(page.get("id")) == first_page for page in group)
-        ), [])
-        urls = [str(p.get("url") or "") for p in sorted(pages, key=lambda p: int(p.get("number") or 0))]
+        pages = data.get(current.remote_id) if isinstance(data, dict) else None
+        if not isinstance(pages, list) or not all(isinstance(page, dict) for page in pages):
+            raise UnsupportedOperation("The MangaDraft reader did not list the pages of the chapter")
+        urls = [_page_url(p) for p in sorted(pages, key=lambda p: int(p.get("number") or 0))]
         return await download_images(self.ctx, urls, ("mangadraft.com",), dest_dir, progress)

@@ -6,6 +6,13 @@ ISO week, release number within the week). A release without notes is refused.
 
 ## [Unreleased]
 
+## [2026.52.17] — 2026-12-27
+
+### Fixed
+
+- MangaDraft 1.0.5: chapters download again, the site no longer serves an image without the size to send.
+  Novels and works without chapters download too.
+
 ## [2026.52.16] — 2026-12-27
 
 ### Added

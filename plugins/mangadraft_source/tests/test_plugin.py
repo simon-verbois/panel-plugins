@@ -58,18 +58,43 @@ async def test_mangadraft_download_imports_only_the_public_chapter_group(tmp_pat
         "31": [{"id": 200, "number": 1, "url": f"{site}/other.png"}],
         "30": [
             {"id": 102, "number": 2, "url": f"{site}/second.png"},
-            {"id": 101, "number": 1, "url": f"{site}/first.png"},
+            {"id": 101, "number": 1, "url": f"{site}/image/page/first"},
         ],
     })
     red, blue = image_bytes("red"), image_bytes("blue")
-    respx.get(f"{site}/first.png").respond(content=red)
+    first = respx.get(f"{site}/image/page/first", params={"size": "full"}).respond(content=red)
     respx.get(f"{site}/second.png").respond(content=blue)
     public, locked = await plugin.list_chapters("20")
     with pytest.raises(UnsupportedOperation):
         await plugin.download("20", locked, tmp_path, no_progress)
     result = await plugin.download("20", public, tmp_path, no_progress)
     assert api.calls[0].request.url.params["first_page"] == "101"
+    assert first.called
     assert [page.read_bytes() for page in sorted(result.path.iterdir())] == [red, blue]
+
+
+@pytest.mark.parametrize("project_page, reader_page", [
+    # A work without chapters links to its pages.
+    ('<a href="/reader/demo/102">2</a><a href="/reader/demo/101">1</a>', None),
+    # The reader of a novel opens on the first page instead of redirecting to it.
+    ('<a href="/reader/demo/c.30">Read</a>', '<script>window.firstPage = {"id":101,"number":1};</script>'),
+])
+@respx.mock
+async def test_mangadraft_finds_the_first_page_without_a_redirect(tmp_path, project_page, reader_page):
+    plugin = await make_plugin(MangaDraftSource)
+    site = "https://www.mangadraft.com"
+    respx.get(f"{site}/api/project/20").respond(json={"data": {"id": 20, "name": "Demo", "url": f"{site}/manga/demo"}})
+    respx.get(f"{site}/api/project/20/categories").respond(json={"data": [{"id": 30, "type": "ROOT", "is_free": True}]})
+    respx.get(f"{site}/manga/demo").respond(text=project_page)
+    if reader_page:
+        respx.get(f"{site}/reader/demo/c.30").respond(text=reader_page)
+    api = respx.get(f"{site}/api/reader/listPages").respond(json={"30": [{"id": 101, "number": 1, "url": f"{site}/first.png"}]})
+    respx.get(f"{site}/first.png").respond(content=image_bytes("red"))
+    [chapter] = await plugin.list_chapters("20")
+
+    await plugin.download("20", chapter, tmp_path, no_progress)
+
+    assert api.calls[0].request.url.params["first_page"] == "101"
 
 
 def test_mangadraft_volumes_without_chapters():
