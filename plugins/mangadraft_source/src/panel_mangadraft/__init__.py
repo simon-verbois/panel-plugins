@@ -33,6 +33,7 @@ from panel.sdk import (
     ProgressCallback,
     RemoteChapter,
     RemoteWork,
+    SourceFixture,
     SourceProvider,
     TestResult,
     UnsupportedOperation,
@@ -159,7 +160,7 @@ class MangaDraftSource(Plugin, SourceProvider):
     manifest = PluginManifest(
         id="mangadraft_source",
         name="MangaDraft",
-        version="1.0.3",
+        version="1.0.4",
         description="MangaDraft catalogue, release tracking and public image chapters.",
         author="Panel",
         homepage="https://www.mangadraft.com/",
@@ -172,6 +173,7 @@ class MangaDraftSource(Plugin, SourceProvider):
     media_types: ClassVar = frozenset({MediaType.MANGA, MediaType.BD, MediaType.COMIC, MediaType.WEBTOON, MediaType.NOVEL})
     languages: ClassVar = frozenset({"fr", "en"})
     supports_download: ClassVar = True
+    fixture = SourceFixture(remote_id="6766", title="Accro(cs)")
     supports_browse: ClassVar = False
 
     config: Config

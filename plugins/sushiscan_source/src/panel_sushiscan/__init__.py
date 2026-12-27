@@ -26,6 +26,7 @@ from panel.sdk import (
     ProgressCallback,
     RemoteChapter,
     RemoteWork,
+    SourceFixture,
     SourceProvider,
     TestResult,
     UnsupportedOperation,
@@ -228,7 +229,7 @@ class SushiScanSource(Plugin, SourceProvider):
     manifest = PluginManifest(
         id="sushiscan_source",
         name="SushiScan",
-        version="1.1.8",
+        version="1.1.9",
         description="French SushiScan catalogue, release tracking and public image downloads.",
         author="Panel",
         homepage=CATALOGUE,
@@ -242,6 +243,7 @@ class SushiScanSource(Plugin, SourceProvider):
     media_types: ClassVar = frozenset(_TYPES.values())
     languages: ClassVar = frozenset({"fr"})
     supports_download: ClassVar = True
+    fixture = SourceFixture(remote_id="chainsaw-man", title="Chainsaw Man")
     # The site's uploads answer 403 without a sushiscan.net Referer: covers go through Panel's image proxy.
     image_referer: ClassVar = f"{SITE}/"
     image_hosts: ClassVar = _IMAGE_DOMAINS

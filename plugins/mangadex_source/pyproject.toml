@@ -1,6 +1,6 @@
 [project]
 name = "panel-mangadex-source"
-version = "1.0.4"
+version = "1.0.5"
 description = 'Chapters published on MangaDex: listing, tracking and downloads through its public API.'
 authors = [{ name = "Panel" }]
 dependencies = []

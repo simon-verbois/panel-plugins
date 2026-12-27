@@ -32,6 +32,7 @@ from panel.sdk import (
     PublicationStatus,
     RemoteChapter,
     RemoteWork,
+    SourceFixture,
     SourceProvider,
     SourceQuery,
     TestResult,
@@ -154,7 +155,7 @@ class MangaDexSource(Plugin, SourceProvider):
     manifest = PluginManifest(
         id="mangadex_source",
         name="MangaDex",
-        version="1.0.4",
+        version="1.0.5",
         description="Chapters published on MangaDex: listing, tracking and downloads through its public API.",
         author="Panel",
         homepage="https://mangadex.org",
@@ -168,6 +169,7 @@ class MangaDexSource(Plugin, SourceProvider):
     default_priority = 60
     media_types: ClassVar = frozenset({MediaType.MANGA, MediaType.MANHWA, MediaType.MANHUA, MediaType.WEBTOON, MediaType.COMIC})
     supports_download: ClassVar = True
+    fixture = SourceFixture(remote_id="a77742b1-befd-49a4-bff5-1ad4e6b0ef7b", title="Chainsaw Man")
 
     config: MangaDexSourceConfig
 

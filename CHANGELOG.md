@@ -6,6 +6,14 @@ ISO week, release number within the week). A release without notes is refused.
 
 ## [Unreleased]
 
+## [2026.52.15] — 2026-12-27
+
+### Added
+
+- Each source with a public catalogue names a test series, used by the "Test series" button of its page in Panel (needs a
+  Panel with that button): MangaDex, Atsumaru, MangaDraft, MangaFire, Prowlarr, SushiScan, Toonkotsu and WEBTOON.
+- Local import: in "move" mode the manual test stops before downloading, so no file leaves the watched folder.
+
 ## [2026.52.14] — 2026-12-26
 
 - MangaDex 1.0.4, SushiScan 1.1.8 and Toonkotsu 1.1.1: tests only, no change of behaviour.

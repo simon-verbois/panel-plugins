@@ -1,6 +1,6 @@
 [project]
 name = "panel-mangafire"
-version = "1.1.0"
+version = "1.1.1"
 description = 'MangaFire catalogue, chapter tracking in several languages and imports from its public reader.'
 authors = [{ name = "Panel" }]
 dependencies = []

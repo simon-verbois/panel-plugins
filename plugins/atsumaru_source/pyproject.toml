@@ -1,6 +1,6 @@
 [project]
 name = "panel-atsumaru"
-version = "1.1.0"
+version = "1.1.1"
 description = 'English comic catalogue with chapter and volume tracking and imports.'
 authors = [{ name = "Panel" }]
 dependencies = []

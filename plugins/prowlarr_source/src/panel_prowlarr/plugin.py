@@ -43,6 +43,7 @@ from panel.sdk import (
     RateLimitError,
     RemoteChapter,
     RemoteWork,
+    SourceFixture,
     SourceProvider,
     SourceQuery,
     TemporaryError,
@@ -136,7 +137,7 @@ class ProwlarrSource(Plugin, SourceProvider):
     manifest = PluginManifest(
         id="prowlarr_source",
         name="Prowlarr",
-        version="1.1.2",
+        version="1.1.3",
         description="Finds volumes and chapters on your Prowlarr torrent indexers and downloads them with qBittorrent, Transmission, Deluge or rTorrent, whose download folder must be mounted at the same path in Panel.",
         author="Panel",
         homepage="https://prowlarr.com",
@@ -149,6 +150,7 @@ class ProwlarrSource(Plugin, SourceProvider):
     config: ProwlarrConfig
     media_types: ClassVar = frozenset({MediaType.MANGA, MediaType.MANHWA, MediaType.MANHUA, MediaType.COMIC, MediaType.BD})
     supports_download: ClassVar = True
+    fixture = SourceFixture(remote_id="One Piece", title="One Piece")
     supports_browse: ClassVar = False
     external_downloads: ClassVar = True
     finds_by_title: ClassVar = True

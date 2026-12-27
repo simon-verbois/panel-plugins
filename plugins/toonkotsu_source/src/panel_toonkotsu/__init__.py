@@ -35,6 +35,7 @@ from panel.sdk import (
     ProgressCallback,
     RemoteChapter,
     RemoteWork,
+    SourceFixture,
     SourceProvider,
     TestResult,
     UnsupportedOperation,
@@ -176,12 +177,13 @@ def _write_page(content: bytes, folder: Path, number: int) -> int:
 
 class ToonkotsuSource(Plugin, SourceProvider):
     manifest = PluginManifest(
-        id="toonkotsu_source", name="Toonkotsu", version="1.1.1", author="Panel", homepage=SITE, license="MIT",
+        id="toonkotsu_source", name="Toonkotsu", version="1.1.2", author="Panel", homepage=SITE, license="MIT",
         description="Toonkotsu catalogue, chapter tracking and imports from its public reader.",
         permissions=(Permission.NETWORK, Permission.FILESYSTEM_WRITE), tags=("catalogue", "en"),
     )
     auto_instance = True
     supports_download: ClassVar = True
+    fixture = SourceFixture(remote_id="wpdqzg4ta", title="Firefly Wedding")
     media_types: ClassVar = frozenset({*_TYPES.values(), MediaType.WEBTOON})
     languages: ClassVar = frozenset({"en"})
 

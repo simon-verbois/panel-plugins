@@ -33,6 +33,7 @@ from panel.sdk import (
     PublicationStatus,
     RemoteChapter,
     RemoteWork,
+    SourceFixture,
     SourceProvider,
     TestResult,
     UnsupportedOperation,
@@ -175,7 +176,7 @@ class WebtoonSource(Plugin, SourceProvider):
     manifest = PluginManifest(
         id="webtoon_source",
         name="WEBTOON",
-        version="1.0.3",
+        version="1.0.4",
         description="WEBTOON catalogue, episode tracking and imports from the public web reader.",
         author="Panel",
         homepage="https://www.webtoons.com/",
@@ -188,6 +189,7 @@ class WebtoonSource(Plugin, SourceProvider):
     media_types: ClassVar = frozenset({MediaType.WEBTOON, MediaType.MANHWA})
     languages: ClassVar = frozenset(LANGUAGES)
     supports_download: ClassVar = True
+    fixture = SourceFixture(remote_id="fr/fantasy/tower-of-god/list?title_no=1832", title="Tower of God")
     supports_browse: ClassVar = True
     image_referer: ClassVar = "https://www.webtoons.com/"
     image_hosts: ClassVar = ("pstatic.net",)

@@ -25,6 +25,7 @@ from panel.sdk import (
     PublicationStatus,
     RemoteChapter,
     RemoteWork,
+    SourceFixture,
     SourceProvider,
     TestResult,
     UnsupportedOperation,
@@ -135,12 +136,13 @@ class AtsumaruSource(Plugin, SourceProvider):
     """List English comic releases and import public reader pages."""
 
     manifest = PluginManifest(
-        id="atsumaru_source", name="Atsumaru", version="1.1.0", author="Panel", homepage=SITE, license="MIT",
+        id="atsumaru_source", name="Atsumaru", version="1.1.1", author="Panel", homepage=SITE, license="MIT",
         description="English comic catalogue with chapter and volume tracking and imports.",
         permissions=(Permission.NETWORK, Permission.FILESYSTEM_WRITE), tags=("catalogue", "en"),
     )
     auto_instance = True
     supports_download: ClassVar = True
+    fixture = SourceFixture(remote_id="2VgNt", title="Witch Hat Atelier")
     media_types: ClassVar = frozenset({*_TYPES.values(), MediaType.WEBTOON})
     languages: ClassVar = frozenset({"en"})
 

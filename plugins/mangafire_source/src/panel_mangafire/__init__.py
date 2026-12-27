@@ -29,6 +29,7 @@ from panel.sdk import (
     PublicationStatus,
     RemoteChapter,
     RemoteWork,
+    SourceFixture,
     SourceProvider,
     TestResult,
     UnsupportedOperation,
@@ -121,7 +122,7 @@ class MangaFireConfig(PluginConfig):
 
 class MangaFireSource(Plugin, SourceProvider):
     manifest = PluginManifest(
-        id="mangafire_source", name="MangaFire", version="1.1.0", author="Panel", homepage=SITE, license="MIT",
+        id="mangafire_source", name="MangaFire", version="1.1.1", author="Panel", homepage=SITE, license="MIT",
         description="MangaFire catalogue, chapter tracking in several languages and imports from its public reader.",
         permissions=(Permission.NETWORK, Permission.FILESYSTEM_WRITE), tags=("catalogue", "en", "fr"),
     )
@@ -129,6 +130,7 @@ class MangaFireSource(Plugin, SourceProvider):
     config: MangaFireConfig
     auto_instance = True
     supports_download: ClassVar = True
+    fixture = SourceFixture(remote_id="0w5k", title="Chainsaw Man")
     media_types: ClassVar = frozenset({*_TYPES.values(), MediaType.WEBTOON})
     languages: ClassVar = frozenset(_LANGUAGES)
 

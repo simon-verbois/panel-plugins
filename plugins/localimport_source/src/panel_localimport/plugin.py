@@ -50,7 +50,7 @@ class LocalImportSource(Plugin, SourceProvider):
     manifest = PluginManifest(
         id="localimport_source",
         name="Local import folder",
-        version="1.0.1",
+        version="1.0.3",
         description="Imports archives dropped in a local folder (one sub-folder per series), by copying or moving them.",
         author="Panel",
         license="MIT",
@@ -76,6 +76,10 @@ class LocalImportSource(Plugin, SourceProvider):
         if target != root and root not in target.parents:
             raise PluginError(f"Path escapes the import folder: {remote_id!r}")
         return target
+
+    @property
+    def consumes_downloads(self) -> bool:
+        return self.config.mode == "move"
 
     async def test(self) -> TestResult:
         def run() -> TestResult:
