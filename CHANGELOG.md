@@ -6,6 +6,12 @@ ISO week, release number within the week). A release without notes is refused.
 
 ## [Unreleased]
 
+## [2026.53.1] — 2026-12-31
+
+### Changed
+
+- The marketplace moved to `github.com/verboiserie/panel-plugins`: plugin downloads use the new address.
+
 ## [2026.52.18] — 2026-12-27
 
 ### Documentation

@@ -1,9 +1,9 @@
 # Panel plugins
 
-Plugin repository for [Panel](https://github.com/simon-verbois/panel). Add it from **System → Marketplace → Repositories** with:
+Plugin repository for [Panel](https://github.com/verboiserie/panel). Add it from **System → Marketplace → Repositories** with:
 
 ```
-https://github.com/simon-verbois/panel-plugins
+https://github.com/verboiserie/panel-plugins
 ```
 
 ## Plugins
